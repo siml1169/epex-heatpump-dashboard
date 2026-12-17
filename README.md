@@ -1,6 +1,6 @@
 # Heat Pump × Smart Meter (iMSys) × EPEX Spot Interactive Dashboard
 
-Live interactive bilingual (**EN / 中文**) offline-capable dashboard analyzing real-world heat pump load shifting against **EPEX Spot DE-LU** 15-minute day-ahead prices and comparing dynamic vs. fixed German electricity tariffs.
+Live interactive trilingual (**EN / DE / 中文**) offline-capable dashboard analyzing real-world heat pump load shifting against **EPEX Spot DE-LU** 15-minute day-ahead prices and comparing dynamic vs. fixed German electricity tariffs.
 
 **[Open Live Dashboard →](https://siml1169.github.io/epex-heatpump-dashboard/)**
 

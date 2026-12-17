@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light dark" />
-  <title>BREAST × Bosch eMon × iMSys (120d) × EPEX Spot — Interactive Dashboard (EN / 中文)</title>
+  <title>BREAST × Bosch eMon × iMSys (120d) × EPEX Spot — Interactive Dashboard (EN / DE / 中文)</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -331,6 +331,7 @@
   button.im-month-btn.is-active,
   button.im-metric-btn.is-active,
   #lang-en.is-active,
+  #lang-de.is-active,
   #lang-zh.is-active {
     background-color: var(--primary);
     color: var(--primary-foreground);
@@ -365,6 +366,7 @@
       <div class="flex flex-wrap items-center gap-2 shrink-0">
         <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs font-semibold" role="group" aria-label="Language switch">
           <button id="lang-en" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer is-active">EN</button>
+          <button id="lang-de" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer">DE</button>
           <button id="lang-zh" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer">中文</button>
         </div>
         <button id="theme-toggle" type="button" aria-label="Toggle Light / Dark theme" title="Toggle Light / Dark theme">🌙</button>
@@ -817,6 +819,151 @@
         seaTblTitle: "Complete 12-Month Official iMSys, Bosch eMon & EPEX Table",
         seaHead: ["Month", "iMSys Total", "HP Active", "HP Share", "Heat Out", "Real COP", "26 EPEX", "26 Spread", "25 EPEX", "25 Spread"]
       },
+      de: {
+        months: ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"],
+        ymLabel: (ym) => {
+          const [y, m] = ym.split("-");
+          const names = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+          return `${names[Number(m)-1]} ${y}`;
+        },
+        eyebrow: "Bosch Compress 7400i AW · BREAST Telemetrie · iMSys Smart Meter · Norddeutschland (DE-LU)",
+        title: "Reale Lastverschiebung & Vattenfall 7-Tarif-Simulator",
+        sub: `Offizielle 15-Min-Smart-Meter-Datenbank (${TOT.n} echte Tage · ${TOT.slots.toLocaleString("de-DE")} Intervalle · ${TOT.k.toFixed(1)} kWh · ${TOT.min_d} bis ${TOT.max_d}) · 337 Bosch-eMon-Tage · 3.391 BREAST-Snapshots`,
+        pillMeter: `iMSys DB: ${TOT.n}T (${TOT.k.toFixed(0)} kWh) · Jahr 5.925 kWh`,
+        tabs: {
+          tariffs: "1. Vattenfall 7-Tarif-Simulator",
+          imsys: `2. Exakte iMSys-Abrechnung (${TOT.n}T)`,
+          shift: "3. 24h-Lastprofil & 40-Tage-Log",
+          dec3: "4. 3. Dez. Dunkelflaute & Lecks",
+          season: "5. Winter-Spread-Paradoxon"
+        },
+        kpis: [
+          { lbl: `Reale iMSys-Gesamtverschiebung (${TOT.n}T)`, val: `${fmtSigned(TOT.sh)} ct/kWh`, sub: `${TOT.sh_pct}% ggü. Flat · &lt;Med ${TOT.bm}% · Spitze 16–21h ${TOT.pk}%`, tone: "success" },
+          { lbl: `Exakte ${TOT.n}-Tage-Abrechnung (${TOT.k.toFixed(0)} kWh)`, val: fmtEurDiff(TOT.glim - TOT.g24), sub: `Limit €${TOT.glim.toFixed(2)} vs 24 Std €${TOT.g24.toFixed(2)} (${DATA.imsysMonths.length}/${DATA.imsysMonths.length} Mon. günstiger)`, tone: "error" },
+          { lbl: "iMSys-Zähler vs. Bosch eMon", val: "1,01× Match", sub: "171,3 kWh iMSys OLS vs. 169,0 kWh eMon (WP −1,95 ct)", tone: "neutral" },
+          { lbl: "Bester Tarif (5.925 kWh/Jahr)", val: "ÖkoStrom24 Std", sub: "Spart €272–289/J (2026) · €15–34/J (2025)", tone: "primary" }
+        ],
+        simTitle: "Interaktiver Vattenfall Hamburg (DE-LU) 7-Tarif- & Sensitivitätssimulator",
+        simSub: "Passen Sie Verbrauch, Wärmepumpenanteil, E-Auto/Speicher, Verschiebeeffizienz, Marktpreise, Steuern und Tarifparameter live an.",
+        presets: {
+          actual26: "Real 2026 (5.925 kWh)",
+          actual25: "Ruhig 2025 (5.925 kWh)",
+          ev25: "2025 + 2.500 kWh E-Auto",
+          portal4156: "Portal 4.156 kWh",
+          reset: "Standardwerte"
+        },
+        selYearLbl: "EPEX-Referenzjahr",
+        selYearOpts: { "2026": "2026 Real Volatil (~13,5 ct netto)", "2025": "2025 Ruhige Referenz (~9,05 ct netto)" },
+        selHorLbl: "Kostenhorizont / Bonus-Modus",
+        selHorOpts: {
+          ann: "Annualisiert (Mindestlaufzeit)",
+          yr1: "Nur 1. Jahr (inkl. vollem Bonus)",
+          yr2: "Ab 2. Jahr laufend (ohne Bonus)",
+          tot24: "24-Monats-Gesamtkosten (€)"
+        },
+        uebLbl: "Übergangspreis-Risiko ohne Deckel (Fußnote 8)",
+        uebUnit: (m) => m === 0 ? "0 Mon. (iMSys aktiv)" : `${m} Mon. ungedeckelt`,
+        taxCutLbl: "Stromsteuer-Senkung 2027 (−2,05 ct netto / −2,44 ct brutto)",
+        advToggle: (open) => open ? "Tarif- & Steuer-Regler ausblenden ▲" : "Tarif- & Steuer-Regler einblenden (Preis, Deckel, MwSt.) ▼",
+        grpLoad: "Verbrauch & flexible Lasten",
+        grpShift: "Lastverschiebung, Haushalt & Marktstresstest",
+        sl: {
+          kwh: "Gesamtverbrauch (Smart Meter)",
+          hpkwh: "Aktive Wärmepumpe (Bosch eMon)",
+          evkwh: "Zusätzliche verschiebbare Last (E-Auto / Speicher)",
+          evdisc: "Nacht-/Tiefpreis-Rabatt Zusatzlast (netto)",
+          eff: "BREAST WP 10h-Block-Erfassungseffizienz",
+          hhanti: "Nicht-WP-Haushalts-Anti-Shift (gemessen +0,94)",
+          epexdelta: "EPEX-Börsenpreis-Verschiebung (netto)",
+          copbonus: "Festpreis-Nachmittags-COP-Bonus (Effizienzbetrieb)",
+          fixrate: "ÖkoStrom24 Standard Arbeitspreis (brutto)",
+          dynbase: "Dynamik Limit Grundaufschlag (brutto)",
+          capnet: "Dynamik Limit Spot-Deckel (netto, Fußnote 8)",
+          vat: "Mehrwertsteuer (USt.)"
+        },
+        chartRankTitle: "Kostenranking aller 7 Vattenfall-Tarife",
+        chartScaleTitle: "Verbrauchsskalierung (2.500 – 12.000 kWh/Jahr) · Live-Marker",
+        tariffHeaders: ["Vattenfall-Tarif", "Bindung", "Arbeit / Grund (brutto)", "1.J-Bonus", "Gesamtkosten", "Eff. ct/kWh", "vs. 24 Std"],
+        baseline: "Basis",
+        winner: "Testsieger",
+        meterSpot: "Zähler-Spot",
+        capped: "gedeckelt",
+        breakEvenSpot: "Break-even-Spot",
+        copSaveNote: "Festpreis-COP-Bonus spart",
+        limVsStd: "Dynamik Limit vs. 24 Std",
+        // Tab 2 iMSys (120d)
+        imTitle: `Offizielle 15-Min-Smart-Meter-Abrechnung (${TOT.n} echte Tage · ${TOT.slots.toLocaleString("de-DE")} Intervalle · ${TOT.k.toFixed(1)} kWh)`,
+        imSub: `Exakte Vattenfall-Abrechnung (Fußnote 7 & 8) direkt aus SQLite (${TOT.min_d} – ${TOT.max_d}). Synthetische Ersatzwerte (2.–6. Aug., 7. Aug. vormittags, 19.–21. Sep.) ausgeschlossen.`,
+        imMetrics: { shift: "Shift (ct)", kwh: "Last (kWh)", gap: "Kostendiff. (€)" },
+        imAllBtn: `Alle (${TOT.n}T)`,
+        lblCapIm: "25-ct-Deckel (Limit) anwenden",
+        imHint: "Überfahren oder tippen Sie auf einen Tagesbalken für exakte iMSys-kWh, Flat- vs. Real-EPEX, Abendspitzen-Anteil und exakte Tageskosten.",
+        imBillTitle: `Kompletter ${DATA.imsysMonths.length}-Monats-Beweis in Euro (ohne Schätzmodell, inkl. Grundpreis)`,
+        imBillHead: ["Monat", "Tage", "kWh", "Shift", "24 Standard", "Dynamik Limit", "Dynamik Uncap"],
+        imTotalLbl: `GESAMT (${TOT.n}T)`,
+        imBillNote: `Über alle ${TOT.n} echten Tage (${TOT.k.toFixed(2)} kWh) sparte die Lastverschiebung im Limit-Tarif €${TOT.shift_save_cap_eur.toFixed(2)} ggü. 24h-Flat (€${TOT.shift_save_uncap_eur.toFixed(2)} ungedeckelt), während der 25-ct-Deckel €${TOT.cap_save_eur.toFixed(2)} einsparte. ÖkoStrom24 Standard schlug Dynamik Limit in jedem einzelnen Monat (${DATA.imsysMonths.length}/${DATA.imsysMonths.length}) – selbst im sonnigen August & September! Erster echter Messwert ab 2026-08-07 12:30.`,
+        imDecompTitle: "Saisonvergleich & WP vs. Haushaltslast-Zerlegung",
+        imDecomp: [
+          { t: `Sommer-Solar-Warmwasser (Aug–Sep · ${SUM.n}T · ${SUM.k.toFixed(1)} kWh)`, s: `&lt;Med ${SUM.bm}% · Spitze 16–21h ${SUM.pk}% · Mittags-WW trifft PV-Preissenke`, v: `${fmtSigned(SUM.sh)} ct`, c: "success" },
+          { t: `Herbst-/Winter-Heizperiode (Okt–Dez · ${WIN.n}T · ${WIN.k.toFixed(1)} kWh)`, s: `&lt;Med ${WIN.bm}% · Spitze 16–21h ${WIN.pk}% · Nacht-WP vs. Abend-Haushaltslast`, v: `${fmtSigned(WIN.sh)} ct`, c: "success" },
+          { t: "Wärmepumpe am Zähler (17T OLS · 171,3 kWh)", s: "Deckungsgleich mit Bosch eMon 169,0 kWh (1,01×) · Aktive Verschiebung wirkt", v: "−1,95 ct", c: "success" },
+          { t: "Übriger Haushalt ohne WP (17T · 197,9 kWh)", s: "Nur 46,9% &lt; Median · 20,0% in 16–21h-Abendspitze verwässert WP-Vorteil", v: "+0,94 ct", c: "error" }
+        ],
+        // Tab 3 Shift
+        diuTitle: `24-Stunden-Lastprofil vs. EPEX-Spotpreis (BREAST WP 40T & iMSys ${TOT.n}T)`,
+        diuSub: "Stündlicher Verbrauchsanteil (%) überlagert mit dem mittleren EPEX DE-LU Nettopreis (ct/kWh). Vergleichen Sie Wärmepumpen-Strategien mit dem gesamten Hauszähler.",
+        diuBtns: {
+          all_pct: "WP Alle 40T (70,5%)",
+          bal_pct: "WP Ausgewogen 17°C",
+          bud_pct: "WP Budget 20°C",
+          im_all_pct: `iMSys Alle ${TOT.n}T`,
+          im_sum_pct: `iMSys Aug–Sep (${SUM.n}T)`,
+          im_win_pct: `iMSys Okt–Dez (${WIN.n}T)`
+        },
+        diuPeakLbl: "Abendspitze",
+        diuFlatLbl: "24h-Gleichverteilung (4,17%/h)",
+        diuNotes: [
+          "<strong>Nachtsenke (01–06h):</strong> BREAST verlagert <strong>34,6%</strong> (Ausgewogen: <strong>38,9%</strong>) der WP-Energie in die 5 günstigsten Stunden (Flat = 20,8%).",
+          `<strong>Sommer-Solar vs. Winter-Nacht:</strong> Wechseln Sie zwischen <em>iMSys Aug–Sep (${SUM.n}T)</em> und <em>Okt–Dez (${WIN.n}T)</em>, um Mittags-PV-Warmwasser (${fmtSigned(SUM.sh)} ct) mit Winter-Nachtheizen (${fmtSigned(WIN.sh)} ct) zu vergleichen.`,
+          "<strong>Physik-Validierung:</strong> Das kalibrierte 15-Min-Leistungsmodell summiert sich auf <strong>277,0 kWh</strong> vs. Bosch eMon <strong>273,0 kWh</strong> (1,5%), und die iMSys-Regression trifft <strong>1,01×</strong>."
+        ],
+        d40Title: "Täglicher realisierter WP-Shift über alle 40 Tage (ct/kWh netto vs. 24h-Flat)",
+        d40Sub: "Grün unter 0 = günstiger als Tagesmittel; Rot über 0 = teurer. Balken für Tagesdetails antippen.",
+        lblCap40: "25-ct-Deckel anwenden",
+        d40Hint: "Überfahren oder tippen Sie auf einen Tagesbalken für Außentemperatur, WP-kWh, Flat vs. Real, Fenster-Treue und Frostschutzanteil.",
+        // Tab 4 Dec 3
+        dec3Title: "3. Dez. 2026 Dunkelflaute-Forensik (Spitze 99,42 ct/kWh netto)",
+        dec3Sub: "BREAST-Zeitfenster 00:00–10:00 (22°C), danach eco = 20,0°C (am 29. Nov. von 17°C erhöht). Milde +6,5°C außen (0% Frost).",
+        dec3Badge: "WP-Shift: −10,28 ct · Gesamthaus iMSys: +1,70 ct",
+        dec3WinLbl: "Geplantes Fenster (00:00–10:00)",
+        dec3LeakLbl: "Absenk-Leck eco=20°C (35% der WP-kWh)",
+        dec3CapLbl: "Limit-Deckel: 25 ct netto",
+        dec3Findings: [
+          { t: "Befund 1: Das eco=20°C-Absenkleck ab 29. Nov.", c: "warning", b: "Selbst bei +6,5°C Außentemperatur (ohne Frostschutz) weckte das Anheben von <code>HC1 eco</code> von 17°C auf 20°C den Kompressor um 13–14h, 16–18h und 20–21h während <strong>71–94 ct/kWh</strong>-Spitzen. <strong>35,0%</strong> der WP-Energie liefen außerhalb des Billigfensters, und der übrige Haushalt (+9,97 ct) trieb den Gesamtzähler auf <strong>57,51 ct/kWh</strong> (+1,70 ct über Flat)." },
+          { t: "Befund 2: Warum stündliches Bosch eMon einen Rollover-Verzug zeigt", c: "primary", b: "Gelbe Rauten zeigen rohe Bosch-<code>emon</code>-1,0-kWh-Ganzzahlsprünge. Bei ~0,4 kW Teillast registrieren Zählimpulse <strong>1–2 Stunden verzögert</strong> – genau um 08:00 (80,4 ct) und 18:00 (91,3 ct), wodurch der reale <strong>−10,28 ct</strong>-WP-Shift im rohen Stunden-<code>emon</code> scheinbar auf <strong>+3,74 ct</strong> kippte." }
+        ],
+        regTitle: "Wärmepumpen-Betriebsmodi im Vergleich (25. Okt. – 3. Dez. 2026)",
+        regHead: ["Betriebsmodus", "Tage", "Ø T_außen", "kWh", "Flat 24h", "Real", "Shift", "Cap-Shift", "&lt;Med %", "Sp. 16–21h", "Im Fenster"],
+        regNames: [
+          "Alle 40 Tage (Kompressor+Heizstab)", "Inkl. 45W Grundlast/Pumpe (WP gesamt)", "Vor Ledger-Einführung (25. Okt.–15. Nov.)",
+          "Ausgewogen-Ledger, eco=17°C (16.–29. Nov.)", "Budget-Ledger, eco=20°C (30. Nov.–3. Dez.)",
+          "Milde Tage (T_außen ≥ 5°C, kein Frost)", "Frosttage (T_außen &lt; 5°C, Frost aktiv)"
+        ],
+        // Tab 5 Season
+        seaTitle: "Das Winter-Spread-Paradoxon: Monatsverbrauch vs. EPEX-Intraday-Spread",
+        seaSub: "Balken = offizieller iMSys-Gesamtverbrauch & Bosch eMon WP-kWh (12M 5.925 / 2.064 kWh). Linien = max. 10h-Spread (Flat 24h − beste 10h).",
+        seaLegIm: "Offizielle iMSys-Gesamt-kWh",
+        seaLegHp: "Bosch eMon WP-kWh",
+        seaLeg26: "2026 10h-Spread (ct)",
+        seaLeg25: "2025 10h-Spread (ct)",
+        seaCards: [
+          { t: "Jan + Feb = 44% der Jahres-WP-Last", b: "<strong>906 kWh</strong> WP-Verbrauch (und <strong>1.780 kWh</strong> Gesamtzähler) fielen im Jan–Feb ohne mittägliche PV-Senke an: Der max. 10h-Spread betrug nur <strong>0,93–1,20 ct/kWh</strong>." },
+          { t: "Apr – Sep = 5+ ct Spreads, aber kaum Heizlast", b: "Photovoltaik erzeugt <strong>4,9–5,6 ct/kWh</strong> Spreads im Apr–Sep – genau dann, wenn die WP nur <strong>43–83 kWh/Monat</strong> (nur Warmwasser) zieht." },
+          { t: "65% Nicht-WP-Last verwässern das Shifting", b: "Am realen <strong>5.925 kWh/Jahr</strong>-Zähler macht die aktive WP <strong>34,8%</strong> aus. Selbst im ruhigen Jahr 2025 schiebt der Abendverbrauch den Mischpreis über den 8,89-ct-Break-even." }
+        ],
+        seaTblTitle: "Vollständige 12-Monats-Tabelle: iMSys, Bosch eMon & EPEX",
+        seaHead: ["Monat", "iMSys Ges.", "WP Aktiv", "WP-Anteil", "Wärme", "Real-COP", "26 EPEX", "26 Spread", "25 EPEX", "25 Spread"]
+      },
       zh: {
         months: ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],
         ymLabel: (ym) => {
@@ -1062,12 +1209,14 @@
         return (yr2Cost * (minMonths / 12.0) - yr1Bonus) / (minMonths / 12.0);
       }
 
+      const termMo = (n) => state.lang === "zh" ? `${n}个月` : (state.lang === "de" ? `${n} Mon.` : `${n} mo`);
+      const termNone = state.lang === "zh" ? "无锁定期" : (state.lang === "de" ? "Keine" : "None");
       const fixedPlans = [
-        { name: "ÖkoStrom24 Standard", term: state.lang==="zh"?"24个月":"24 mo", w: fixStdWork, b: 14.90, bonus: 0, m: 24, dyn: false },
-        { name: "ÖkoStrom24 Treue",    term: state.lang==="zh"?"24个月":"24 mo", w: Math.max(10, 38.40 + rateDelta - taxCutGross), b: 15.90, bonus: 76, m: 24, dyn: false },
-        { name: "ÖkoStrom12 Treue",    term: state.lang==="zh"?"12个月":"12 mo", w: Math.max(10, 39.00 + rateDelta - taxCutGross), b: 15.90, bonus: 56, m: 12, dyn: false },
-        { name: "ÖkoStrom18",          term: state.lang==="zh"?"18个月":"18 mo", w: Math.max(10, 38.80 + rateDelta - taxCutGross), b: 15.90, bonus: 71, m: 18, dyn: false },
-        { name: "ÖkoStrom12 Standard", term: state.lang==="zh"?"12个月":"12 mo", w: Math.max(10, 38.30 + rateDelta - taxCutGross), b: 14.90, bonus: 0, m: 12, dyn: false },
+        { name: "ÖkoStrom24 Standard", term: termMo(24), w: fixStdWork, b: 14.90, bonus: 0, m: 24, dyn: false },
+        { name: "ÖkoStrom24 Treue",    term: termMo(24), w: Math.max(10, 38.40 + rateDelta - taxCutGross), b: 15.90, bonus: 76, m: 24, dyn: false },
+        { name: "ÖkoStrom12 Treue",    term: termMo(12), w: Math.max(10, 39.00 + rateDelta - taxCutGross), b: 15.90, bonus: 56, m: 12, dyn: false },
+        { name: "ÖkoStrom18",          term: termMo(18), w: Math.max(10, 38.80 + rateDelta - taxCutGross), b: 15.90, bonus: 71, m: 18, dyn: false },
+        { name: "ÖkoStrom12 Standard", term: termMo(12), w: Math.max(10, 38.30 + rateDelta - taxCutGross), b: 14.90, bonus: 0, m: 12, dyn: false },
       ].map(pl => {
         const yr2 = fixedBillKwh * (pl.w / 100.0) + 12 * pl.b;
         const yr1 = yr2 - pl.bonus;
@@ -1085,8 +1234,8 @@
       const mult = p.horizon === "tot24" ? 2.0 : 1.0;
 
       const dynPlans = [
-        { name: "ÖkoStrom Dynamik Limit", term: state.lang==="zh"?"无锁定期":"None", wb: `${dynLimBase.toFixed(2)}+Cap${p.capNet.toFixed(0)} / €17`, bonusStr: "€0", cost: limYr * mult, dyn: true },
-        { name: "ÖkoStrom Dynamik",       term: state.lang==="zh"?"无锁定期":"None", wb: `${dynUncBase.toFixed(2)}+Spot / €15`, bonusStr: "€0", cost: dynYr * mult, dyn: true }
+        { name: "ÖkoStrom Dynamik Limit", term: termNone, wb: `${dynLimBase.toFixed(2)}+Cap${p.capNet.toFixed(0)} / €17`, bonusStr: "€0", cost: limYr * mult, dyn: true },
+        { name: "ÖkoStrom Dynamik",       term: termNone, wb: `${dynUncBase.toFixed(2)}+Spot / €15`, bonusStr: "€0", cost: dynYr * mult, dyn: true }
       ];
 
       const stdYr = fixedBillKwh * (fixStdWork / 100.0) + 12 * 14.90;
@@ -1104,13 +1253,13 @@
     // =========================================================================
     function applyStaticTranslations() {
       const t = T();
-      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
       document.getElementById("hdr-eyebrow").textContent = t.eyebrow;
       document.getElementById("hdr-title").textContent = t.title;
       document.getElementById("hdr-sub").textContent = t.sub;
       document.getElementById("hdr-pill-meter").textContent = t.pillMeter;
 
-      ["en", "zh"].forEach(code => {
+      ["en", "de", "zh"].forEach(code => {
         const b = document.getElementById("lang-" + code);
         b.classList.toggle("is-active", state.lang === code);
       });
@@ -1309,7 +1458,9 @@
       const sorted = [...res.plans].sort((a, b) => a.cost - b.cost);
       const winner = sorted[0];
       const diffLim = lim.cost - std24;
-      const unitSuffix = p.horizon === "tot24" ? (state.lang==="zh"?" / 24个月":" / 24mo") : (state.lang==="zh"?" / 年":"/yr");
+      const unitSuffix = p.horizon === "tot24"
+        ? (state.lang==="zh" ? " / 24个月" : (state.lang==="de" ? " / 24 Mon." : " / 24mo"))
+        : (state.lang==="zh" ? " / 年" : (state.lang==="de" ? " / Jahr" : "/yr"));
       const denomKwh = p.totalKwh * (p.horizon === "tot24" ? 2 : 1);
 
       document.getElementById("verdict-banner").innerHTML = `
@@ -1430,7 +1581,9 @@
       const gap = (state.capIm ? sumLim : sumDyn) - sum24;
       document.getElementById("im-slice-summary").innerHTML = state.lang === "zh"
         ? `当前视图: <strong>${slice.length}天</strong> · <strong>${tk.toFixed(1)} kWh</strong> · 加权移峰 <strong style="color:${shW<=0?'var(--success)':'var(--error)'}">${fmtSigned(shW)}ct</strong> · 变动电费差 <strong style="color:${gap<=0?'var(--success)':'var(--error)'}">${fmtEurDiff(gap)}</strong>`
-        : `Slice: <strong>${slice.length}d</strong> · <strong>${tk.toFixed(1)} kWh</strong> · Shift <strong style="color:${shW<=0?'var(--success)':'var(--error)'}">${fmtSigned(shW)} ct</strong> · Var. Gap <strong style="color:${gap<=0?'var(--success)':'var(--error)'}">${fmtEurDiff(gap)}</strong>`;
+        : (state.lang === "de"
+          ? `Auswahl: <strong>${slice.length}T</strong> · <strong>${tk.toFixed(1)} kWh</strong> · Shift <strong style="color:${shW<=0?'var(--success)':'var(--error)'}">${fmtSigned(shW)} ct</strong> · Var. Diff. <strong style="color:${gap<=0?'var(--success)':'var(--error)'}">${fmtEurDiff(gap)}</strong>`
+          : `Slice: <strong>${slice.length}d</strong> · <strong>${tk.toFixed(1)} kWh</strong> · Shift <strong style="color:${shW<=0?'var(--success)':'var(--error)'}">${fmtSigned(shW)} ct</strong> · Var. Gap <strong style="color:${gap<=0?'var(--success)':'var(--error)'}">${fmtEurDiff(gap)}</strong>`);
 
       const W = 940, H = 260, padL = 52, padR = 16, padT = 24, padB = 34;
       const plotW = W - padL - padR, plotH = H - padT - padB;
@@ -1517,7 +1670,9 @@
           const sh = state.capIm ? d.shc : d.sh;
           const lbl = state.lang === "zh"
             ? `<strong>${d.d}</strong> · 官方电表=<strong>${d.k.toFixed(2)} kWh</strong> · 平摊=${pf.toFixed(2)}ct → 实际=<strong>${pa.toFixed(2)}ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)}ct</span>) · 低价半区=${d.bm}% · 晚峰=${d.pk}% · 日变动电费: 24Std <strong>€${d.c24.toFixed(2)}</strong> vs Limit <strong>€${d.clim.toFixed(2)}</strong> vs Uncap <strong>€${d.cdyn.toFixed(2)}</strong>`
-            : `<strong>${d.d}</strong> · Official iMSys=<strong>${d.k.toFixed(2)} kWh</strong> · Flat=${pf.toFixed(2)} ct → Actual=<strong>${pa.toFixed(2)} ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)} ct</span>) · &lt;Med=${d.bm}% · Peak16-21=${d.pk}% · Var. Bill: 24Std <strong>€${d.c24.toFixed(2)}</strong> vs Limit <strong>€${d.clim.toFixed(2)}</strong> vs Uncap <strong>€${d.cdyn.toFixed(2)}</strong>`;
+            : (state.lang === "de"
+              ? `<strong>${d.d}</strong> · iMSys=<strong>${d.k.toFixed(2)} kWh</strong> · Flat=${pf.toFixed(2)} ct → Real=<strong>${pa.toFixed(2)} ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)} ct</span>) · &lt;Med=${d.bm}% · Spitze16-21=${d.pk}% · Var. Kosten: 24Std <strong>€${d.c24.toFixed(2)}</strong> vs Limit <strong>€${d.clim.toFixed(2)}</strong> vs Uncap <strong>€${d.cdyn.toFixed(2)}</strong>`
+              : `<strong>${d.d}</strong> · Official iMSys=<strong>${d.k.toFixed(2)} kWh</strong> · Flat=${pf.toFixed(2)} ct → Actual=<strong>${pa.toFixed(2)} ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)} ct</span>) · &lt;Med=${d.bm}% · Peak16-21=${d.pk}% · Var. Bill: 24Std <strong>€${d.c24.toFixed(2)}</strong> vs Limit <strong>€${d.clim.toFixed(2)}</strong> vs Uncap <strong>€${d.cdyn.toFixed(2)}</strong>`);
           document.getElementById("imsys-readout").innerHTML = lbl;
         };
         bar.addEventListener("mouseenter", show);
@@ -1597,7 +1752,9 @@
       let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[620px] h-auto select-none">`;
       [22, 36].forEach((idx, i) => {
         const x = padL + idx * bw;
-        const lbl = i === 0 ? (state.lang==="zh"?"均衡 17°C":"Balanced 17°C") : (state.lang==="zh"?"预算 20°C":"Budget 20°C");
+        const lbl = i === 0
+          ? (state.lang==="zh" ? "均衡 17°C" : (state.lang==="de" ? "Ausgewogen 17°C" : "Balanced 17°C"))
+          : (state.lang==="zh" ? "预算 20°C" : "Budget 20°C");
         svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT+plotH}" stroke="var(--primary)" stroke-dasharray="4,3" opacity="0.7"/>`;
         svg += `<text x="${x+4}" y="${padT+12}" fill="var(--primary)" font-size="12" font-weight="600">${lbl}</text>`;
       });
@@ -1623,7 +1780,9 @@
           const pf = state.cap40 ? d.pfc : d.pf, pa = state.cap40 ? d.pac : d.pa, sh = state.cap40 ? d.shc : d.sh;
           const html = state.lang === "zh"
             ? `<strong>${d.d}</strong> · 室外=${d.t}°C · 热泵=${d.k} kWh · 平摊=${pf.toFixed(2)}ct → 实际=<strong>${pa.toFixed(2)}ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)}ct</span>) · 低价半区=${d.bm}% · 晚峰=${d.pk}% · 窗口内=${d.ins!==null?d.ins+'%':'—'} · 防冻=${d.fr}%`
-            : `<strong>${d.d}</strong> · T<sub>out</sub>=${d.t}°C · HP=${d.k} kWh · Flat=${pf.toFixed(2)} ct → Actual=<strong>${pa.toFixed(2)} ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)} ct</span>) · &lt;Med=${d.bm}% · Peak=${d.pk}% · InSched=${d.ins!==null?d.ins+'%':'—'} · Frost=${d.fr}%`;
+            : (state.lang === "de"
+              ? `<strong>${d.d}</strong> · T<sub>außen</sub>=${d.t}°C · WP=${d.k} kWh · Flat=${pf.toFixed(2)} ct → Real=<strong>${pa.toFixed(2)} ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)} ct</span>) · &lt;Med=${d.bm}% · Spitze=${d.pk}% · ImFenster=${d.ins!==null?d.ins+'%':'—'} · Frost=${d.fr}%`
+              : `<strong>${d.d}</strong> · T<sub>out</sub>=${d.t}°C · HP=${d.k} kWh · Flat=${pf.toFixed(2)} ct → Actual=<strong>${pa.toFixed(2)} ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)} ct</span>) · &lt;Med=${d.bm}% · Peak=${d.pk}% · InSched=${d.ins!==null?d.ins+'%':'—'} · Frost=${d.fr}%`);
           document.getElementById("days40-readout").innerHTML = html;
         };
         bar.addEventListener("mouseenter", show);
@@ -1789,6 +1948,7 @@
     }
 
     document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+    document.getElementById("lang-de").addEventListener("click", () => setLang("de"));
     document.getElementById("lang-zh").addEventListener("click", () => setLang("zh"));
     tabButtons.forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
     document.querySelectorAll(".diurnal-btn").forEach(b => b.addEventListener("click", () => setDiurnal(b.dataset.diurnal)));
