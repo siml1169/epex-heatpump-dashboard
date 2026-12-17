@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>BREAST × Bosch eMon × iMSys (120d) × EPEX Spot — Interactive Dashboard (EN / 中文)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --background: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --foreground: #0f172a;
+    --muted-foreground: #64748b;
+    --code-foreground: #0369a1;
+    --primary: #2563eb;
+    --primary-foreground: #ffffff;
+    --success: #16a34a;
+    --warning: #d97706;
+    --error: #dc2626;
+    --chart-1: #3b82f6;
+    --chart-2: #f59e0b;
+    --chart-3: #8b5cf6;
+    --chart-4: #10b981;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --code-foreground: #38bdf8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #fbbf24;
+      --chart-3: #a78bfa;
+      --chart-4: #34d399;
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --background: #0b1120;
+    --card: #111827;
+    --border: #1f2937;
+    --foreground: #f1f5f9;
+    --muted-foreground: #94a3b8;
+    --code-foreground: #38bdf8;
+    --primary: #3b82f6;
+    --primary-foreground: #ffffff;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --error: #f87171;
+    --chart-1: #60a5fa;
+    --chart-2: #fbbf24;
+    --chart-3: #a78bfa;
+    --chart-4: #34d399;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: var(--code-foreground);
+    font-size: 0.92em;
+  }
+  button, select, input { font: inherit; color: inherit; }
+  select {
+    background: var(--card);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.5rem;
+    width: 100%;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  input[type="checkbox"] {
+    accent-color: var(--primary);
+    width: 15px; height: 15px;
+    cursor: pointer;
+  }
+
+  /* Responsive accessible tables with sticky column & row headers */
+  .table-wrapper {
+    overflow: auto;
+    max-inline-size: 100%;
+    max-block-size: min(520px, 75vh);
+    container-type: inline-size;
+    border-radius: 0.5rem;
+  }
+  .table-wrapper:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  th, td {
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--card);
+    text-align: left;
+  }
+  tbody tr.row-highlight td,
+  tbody tr.row-highlight th {
+    background: var(--background);
+  }
+
+  /* Accessible Tablist (shape + color indicator, no dimension shift) */
+  [role="tablist"] {
+    display: flex;
+    gap: 0.375rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid var(--border);
+    scroll-snap-type: inline proximity;
+  }
+  [role="tab"] {
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    border: none;
+    background: transparent;
+    color: var(--muted-foreground);
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  [role="tab"]:hover {
+    background: var(--card);
+    color: var(--foreground);
+  }
+  [role="tab"][aria-selected="true"] {
+    color: var(--primary);
+    background: var(--card);
+  }
+  [role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    border-block-end: 3px solid var(--primary);
+  }
+  [role="tab"]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+  .tab-panel[hidden] { display: none; }
+
+  /* Layout & Spacing Utilities */
+  .max-w-6xl { max-width: 72rem; }
+  .mx-auto { margin-left: auto; margin-right: auto; }
+  .m-0 { margin: 0; } .p-0 { padding: 0; }
+  .p-0\.5 { padding: 0.125rem; }
+  .p-2\.5 { padding: 0.625rem; }
+  .p-3 { padding: 0.75rem; }
+  .p-3\.5 { padding: 0.875rem; }
+  .p-4 { padding: 1rem; }
+  .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+  .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+  .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+  .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .py-5 { padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  .pb-1 { padding-bottom: 0.25rem; }
+  .pb-4 { padding-bottom: 1rem; }
+  .pt-1 { padding-top: 0.25rem; }
+  .pt-2 { padding-top: 0.5rem; }
+  .pr-2 { padding-right: 0.5rem; }
+  .pr-3 { padding-right: 0.75rem; }
+  .pl-2 { padding-left: 0.5rem; }
+  .mt-1 { margin-top: 0.25rem; }
+  .mt-1\.5 { margin-top: 0.375rem; }
+  .ml-2 { margin-left: 0.5rem; }
+
+  .space-y-1 > * + * { margin-top: 0.25rem; }
+  .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+  .space-y-2 > * + * { margin-top: 0.5rem; }
+  .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+  .space-y-3 > * + * { margin-top: 0.75rem; }
+  .space-y-4 > * + * { margin-top: 1rem; }
+  .space-y-5 > * + * { margin-top: 1.25rem; }
+
+  .block { display: block; }
+  .flex { display: flex; }
+  .inline-flex { display: inline-flex; }
+  .grid { display: grid; }
+  .hidden { display: none; }
+  .flex-col { flex-direction: column; }
+  .flex-wrap { flex-wrap: wrap; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .justify-center { justify-content: center; }
+  .shrink-0 { flex-shrink: 0; }
+  .min-w-0 { min-width: 0; }
+  .w-full { width: 100%; }
+  .h-auto { height: auto; }
+  .min-w-\[340px\] { min-width: 340px; }
+  .min-w-\[360px\] { min-width: 360px; }
+  .min-w-\[600px\] { min-width: 600px; }
+  .min-w-\[620px\] { min-width: 620px; }
+  .min-w-\[720px\] { min-width: 720px; }
+
+  .gap-1\.5 { gap: 0.375rem; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-2\.5 { gap: 0.625rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-4 { gap: 1rem; }
+  .gap-x-4 { column-gap: 1rem; }
+  .gap-y-1 { row-gap: 0.25rem; }
+
+  .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  @media (min-width: 640px) {
+    .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .sm\:flex-row { flex-direction: row; }
+    .sm\:items-start { align-items: flex-start; }
+    .sm\:items-center { align-items: center; }
+    .sm\:grid { display: grid; }
+    .sm\:hidden { display: none; }
+    .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sm\:text-sm { font-size: 0.875rem; }
+    .sm\:text-xl { font-size: 1.25rem; }
+    .sm\:text-2xl { font-size: 1.5rem; }
+  }
+  @media (min-width: 768px) {
+    .md\:flex-row { flex-direction: row; }
+    .md\:items-center { align-items: center; }
+    .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* Typography */
+  .text-xs { font-size: 0.75rem; line-height: 1.4; }
+  .text-sm { font-size: 0.875rem; line-height: 1.45; }
+  .text-base { font-size: 1rem; line-height: 1.5; }
+  .text-lg { font-size: 1.125rem; line-height: 1.35; }
+  .text-xl { font-size: 1.25rem; line-height: 1.3; }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .font-bold { font-weight: 700; }
+  .font-sans { font-family: inherit; }
+  .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .uppercase { text-transform: uppercase; }
+  .tracking-wider { letter-spacing: 0.05em; }
+  .tracking-tight { letter-spacing: -0.02em; }
+  .leading-relaxed { line-height: 1.6; }
+  .text-left { text-align: left; }
+  .text-right { text-align: right; }
+  .underline { text-decoration: underline; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .select-none { user-select: none; }
+  .overflow-x-auto { overflow-x: auto; }
+  .cursor-pointer { cursor: pointer; }
+  .transition { transition: all 150ms ease; }
+
+  /* Borders, Radius, Surfaces */
+  .rounded-md { border-radius: 0.375rem; }
+  .rounded-lg { border-radius: 0.5rem; }
+  .rounded-xl { border-radius: 0.75rem; }
+  .rounded-full { border-radius: 9999px; }
+  .border { border: 1px solid var(--border); }
+  .border-b { border-bottom: 1px solid var(--border); }
+  .border-t { border-top: 1px solid var(--border); }
+  .border-\[var\(--border\)\] { border-color: var(--border); }
+
+  .bg-\[var\(--background\)\] { background-color: var(--background); }
+  .bg-\[var\(--card\)\] { background-color: var(--card); }
+  .bg-\[var\(--primary\)\] { background-color: var(--primary); }
+
+  .text-\[var\(--foreground\)\] { color: var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color: var(--muted-foreground); }
+  .text-\[var\(--primary\)\] { color: var(--primary); }
+  .text-\[var\(--primary-foreground\)\] { color: var(--primary-foreground); }
+  .text-\[var\(--success\)\] { color: var(--success); }
+  .text-\[var\(--warning\)\] { color: var(--warning); }
+  .text-\[var\(--error\)\] { color: var(--error); }
+  .text-\[var\(--chart-3\)\] { color: var(--chart-3); }
+  .text-\[var\(--chart-4\)\] { color: var(--chart-4); }
+
+  button.diurnal-btn, button.preset-btn, button.im-month-btn, button.im-metric-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+  }
+  button.diurnal-btn.is-active,
+  button.im-month-btn.is-active,
+  button.im-metric-btn.is-active,
+  #lang-en.is-active,
+  #lang-zh.is-active {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border-color: var(--primary);
+  }
+  button.preset-btn:hover,
+  button.im-month-btn:hover,
+  button.im-metric-btn:hover,
+  button.diurnal-btn:hover { border-color: var(--primary); }
+  #theme-toggle {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #theme-toggle:hover { border-color: var(--primary); }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] m-0 p-0">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-5 space-y-5 min-w-0">
+
+    <!-- Header with Language Switch & Theme Toggle -->
+    <header class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div id="hdr-eyebrow" class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)]"></div>
+        <h1 id="hdr-title" class="text-xl sm:text-2xl font-bold tracking-tight mt-1"></h1>
+        <p id="hdr-sub" class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1"></p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 text-xs font-semibold" role="group" aria-label="Language switch">
+          <button id="lang-en" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer is-active">EN</button>
+          <button id="lang-zh" type="button" class="px-2.5 py-1 rounded-md transition cursor-pointer">中文</button>
+        </div>
+        <button id="theme-toggle" type="button" aria-label="Toggle Light / Dark theme" title="Toggle Light / Dark theme">🌙</button>
+        <span id="hdr-pill-meter" class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-xs font-mono tabular-nums"></span>
+      </div>
+    </header>
+
+    <!-- Top KPI Strip -->
+    <section id="kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+
+    <!-- Accessible Navigation Tablist -->
+    <div id="main-tablist" role="tablist" aria-label="Dashboard sections">
+      <button id="tbtn-tariffs" type="button" role="tab" aria-selected="true" data-tab="tariffs" class="tab-btn text-xs sm:text-sm"></button>
+      <button id="tbtn-imsys" type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="imsys" class="tab-btn text-xs sm:text-sm"></button>
+      <button id="tbtn-shift" type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="shift" class="tab-btn text-xs sm:text-sm"></button>
+      <button id="tbtn-dec3" type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="dec3" class="tab-btn text-xs sm:text-sm"></button>
+      <button id="tbtn-season" type="button" role="tab" aria-selected="false" tabindex="-1" data-tab="season" class="tab-btn text-xs sm:text-sm"></button>
+    </div>
+
+    <!-- TAB 1: Interactive Vattenfall 7-Tariff & Sensitivity Simulator -->
+    <section id="tab-tariffs" role="tabpanel" aria-labelledby="tbtn-tariffs" class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h2 id="sim-title" class="text-base font-semibold"></h2>
+            <p id="sim-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button type="button" data-preset="actual26" class="preset-btn px-2.5 py-1 rounded-md cursor-pointer"></button>
+            <button type="button" data-preset="actual25" class="preset-btn px-2.5 py-1 rounded-md cursor-pointer"></button>
+            <button type="button" data-preset="ev25" class="preset-btn px-2.5 py-1 rounded-md cursor-pointer"></button>
+            <button type="button" data-preset="portal4156" class="preset-btn px-2.5 py-1 rounded-md cursor-pointer"></button>
+            <button type="button" data-preset="reset" class="preset-btn px-2.5 py-1 rounded-md text-[var(--muted-foreground)] cursor-pointer"></button>
+          </div>
+        </div>
+
+        <!-- Core Control Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+          <label class="space-y-1">
+            <span id="lbl-sel-year" class="text-[var(--muted-foreground)] block font-medium"></span>
+            <select id="sel-year" class="w-full mt-1"></select>
+          </label>
+          <label class="space-y-1">
+            <span id="lbl-sel-horizon" class="text-[var(--muted-foreground)] block font-medium"></span>
+            <select id="sel-horizon" class="w-full mt-1"></select>
+          </label>
+          <label class="space-y-1">
+            <div class="flex justify-between">
+              <span id="lbl-uebergang" class="text-[var(--muted-foreground)] font-medium"></span>
+              <span id="val-uebergang" class="font-mono font-semibold"></span>
+            </div>
+            <input id="sl-uebergang" type="range" min="0" max="3" step="1" value="0" class="w-full mt-1.5" />
+          </label>
+          <div class="flex flex-col justify-center gap-2 pt-1">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="chk-taxcut" type="checkbox" />
+              <span id="lbl-taxcut" class="font-medium"></span>
+            </label>
+            <button id="btn-toggle-adv" type="button" class="text-left text-xs text-[var(--primary)] font-semibold underline cursor-pointer sm:hidden"></button>
+          </div>
+        </div>
+
+        <!-- Group 1 & 2 Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-3">
+            <div id="grp-load-title" class="font-semibold text-[var(--primary)] uppercase tracking-wider text-xs"></div>
+            <label class="block space-y-1">
+              <div class="flex justify-between gap-2"><span id="lbl-kwh" class="text-[var(--muted-foreground)]"></span><span id="val-kwh" class="font-mono font-semibold tabular-nums"></span></div>
+              <input id="sl-kwh" type="range" min="2500" max="12000" step="25" value="5925" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between gap-2"><span id="lbl-hpkwh" class="text-[var(--muted-foreground)]"></span><span id="val-hpkwh" class="font-mono font-semibold tabular-nums"></span></div>
+              <input id="sl-hpkwh" type="range" min="500" max="5000" step="25" value="2064" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between gap-2"><span id="lbl-evkwh" class="text-[var(--muted-foreground)]"></span><span id="val-evkwh" class="font-mono font-semibold tabular-nums"></span></div>
+              <input id="sl-evkwh" type="range" min="0" max="5000" step="50" value="0" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between gap-2"><span id="lbl-evdisc" class="text-[var(--muted-foreground)]"></span><span id="val-evdisc" class="font-mono font-semibold tabular-nums"></span></div>
+              <input id="sl-evdisc" type="range" min="0" max="12" step="0.2" value="4.8" />
+            </label>
+          </div>
+
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-3">
+            <div id="grp-shift-title" class="font-semibold text-[var(--primary)] uppercase tracking-wider text-xs"></div>
+            <label class="block space-y-1">
+              <div class="flex justify-between gap-2"><span id="lbl-eff" class="text-[var(--muted-foreground)]"></span><span id="val-eff" class="font-mono font-semibold tabular-nums"></span></div>
+              <input id="sl-eff" type="range" min="0" max="100" step="0.5" value="70.5" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between gap-2"><span id="lbl-hhanti" class="text-[var(--muted-foreground)]"></span><span id="val-hhanti" class="font-mono font-semibold tabular-nums"></span></div>
+              <input id="sl-hhanti" type="range" min="-2.0" max="3.0" step="0.05" value="0.95" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between gap-2"><span id="lbl-epexdelta" class="text-[var(--muted-foreground)]"></span><span id="val-epexdelta" class="font-mono font-semibold tabular-nums"></span></div>
+              <input id="sl-epexdelta" type="range" min="-5.0" max="10.0" step="0.2" value="0.0" />
+            </label>
+            <label class="block space-y-1">
+              <div class="flex justify-between gap-2"><span id="lbl-copbonus" class="text-[var(--muted-foreground)]"></span><span id="val-copbonus" class="font-mono font-semibold tabular-nums"></span></div>
+              <input id="sl-copbonus" type="range" min="0" max="15" step="0.5" value="0.0" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Group 3: Tariff & Tax Sliders -->
+        <div id="adv-sliders" class="hidden sm:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+          <label class="block space-y-1">
+            <div class="flex justify-between gap-2"><span id="lbl-fixrate" class="text-[var(--muted-foreground)]"></span><span id="val-fixrate" class="font-mono font-semibold tabular-nums"></span></div>
+            <input id="sl-fixrate" type="range" min="26.0" max="44.0" step="0.1" value="36.8" />
+          </label>
+          <label class="block space-y-1">
+            <div class="flex justify-between gap-2"><span id="lbl-dynbase" class="text-[var(--muted-foreground)]"></span><span id="val-dynbase" class="font-mono font-semibold tabular-nums"></span></div>
+            <input id="sl-dynbase" type="range" min="18.0" max="30.0" step="0.1" value="25.8" />
+          </label>
+          <label class="block space-y-1">
+            <div class="flex justify-between gap-2"><span id="lbl-capnet" class="text-[var(--muted-foreground)]"></span><span id="val-capnet" class="font-mono font-semibold tabular-nums"></span></div>
+            <input id="sl-capnet" type="range" min="15.0" max="40.0" step="0.5" value="25.0" />
+          </label>
+          <label class="block space-y-1">
+            <div class="flex justify-between gap-2"><span id="lbl-vat" class="text-[var(--muted-foreground)]"></span><span id="val-vat" class="font-mono font-semibold tabular-nums"></span></div>
+            <input id="sl-vat" type="range" min="0" max="25" step="1" value="19" />
+          </label>
+        </div>
+
+        <!-- Live Verdict Banner -->
+        <div id="verdict-banner" class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm space-y-1.5"></div>
+
+        <!-- Ranked Bar Chart + Scaling Curve -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div id="chart-rank-title" class="text-xs font-semibold text-[var(--muted-foreground)]"></div>
+            <div id="tariff-chart" class="w-full overflow-x-auto"></div>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-2">
+            <div id="chart-scale-title" class="text-xs font-semibold text-[var(--muted-foreground)]"></div>
+            <div id="scaling-chart" class="w-full overflow-x-auto"></div>
+          </div>
+        </div>
+
+        <!-- 7-Plan Detailed Table -->
+        <div tabindex="0" role="region" aria-labelledby="sim-title" class="table-wrapper">
+          <table class="text-xs text-left">
+            <thead><tr id="tariff-thead" class="text-[var(--muted-foreground)]"></tr></thead>
+            <tbody id="tariff-tbody" class="font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Exact iMSys 15-Min Billing Overlay (All Real Days from SQLite) -->
+    <section id="tab-imsys" role="tabpanel" aria-labelledby="tbtn-imsys" hidden class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div>
+            <h2 id="im-title" class="text-base font-semibold"></h2>
+            <p id="im-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
+            <div class="inline-flex gap-1" id="im-metric-group">
+              <button type="button" data-metric="shift" class="im-metric-btn px-2 py-1 rounded-md cursor-pointer is-active"></button>
+              <button type="button" data-metric="kwh" class="im-metric-btn px-2 py-1 rounded-md cursor-pointer"></button>
+              <button type="button" data-metric="gap" class="im-metric-btn px-2 py-1 rounded-md cursor-pointer"></button>
+            </div>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input id="cap-toggle-im" type="checkbox" />
+              <span id="lbl-cap-im"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Month Filter Pills -->
+        <div id="im-month-bar" class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div id="im-month-btns" class="flex flex-wrap gap-1.5"></div>
+          <div id="im-slice-summary" class="font-mono tabular-nums text-[var(--muted-foreground)]"></div>
+        </div>
+
+        <div id="imsys-chart" class="w-full overflow-x-auto"></div>
+        <div id="imsys-readout" class="text-xs font-mono tabular-nums p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 id="im-bill-title" class="text-base font-semibold"></h2>
+        <div tabindex="0" role="region" aria-labelledby="im-bill-title" class="table-wrapper">
+          <table class="text-xs text-left">
+            <thead><tr id="im-bill-thead" class="text-[var(--muted-foreground)]"></tr></thead>
+            <tbody id="im-bill-tbody" class="font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+        <p id="im-bill-note" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 id="im-decomp-title" class="text-base font-semibold"></h2>
+        <div id="im-decomp-cards" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HP Diurnal Shift & 40-Day Log -->
+    <section id="tab-shift" role="tabpanel" aria-labelledby="tbtn-shift" hidden class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 id="diu-title" class="text-base font-semibold"></h2>
+            <p id="diu-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <button type="button" data-diurnal="all_pct" class="diurnal-btn px-2.5 py-1 rounded-md cursor-pointer is-active"></button>
+            <button type="button" data-diurnal="bal_pct" class="diurnal-btn px-2.5 py-1 rounded-md cursor-pointer"></button>
+            <button type="button" data-diurnal="bud_pct" class="diurnal-btn px-2.5 py-1 rounded-md cursor-pointer"></button>
+            <button type="button" data-diurnal="im_all_pct" class="diurnal-btn px-2.5 py-1 rounded-md cursor-pointer"></button>
+            <button type="button" data-diurnal="im_sum_pct" class="diurnal-btn px-2.5 py-1 rounded-md cursor-pointer"></button>
+            <button type="button" data-diurnal="im_win_pct" class="diurnal-btn px-2.5 py-1 rounded-md cursor-pointer"></button>
+          </div>
+        </div>
+        <div id="diurnal-chart" class="w-full overflow-x-auto"></div>
+        <div id="diu-notes" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs pt-1 border-t border-[var(--border)]"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 id="d40-title" class="text-base font-semibold"></h2>
+            <p id="d40-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <label class="flex items-center gap-1.5 text-xs cursor-pointer shrink-0">
+            <input id="cap-toggle-40" type="checkbox" />
+            <span id="lbl-cap-40"></span>
+          </label>
+        </div>
+        <div id="days40-chart" class="w-full overflow-x-auto"></div>
+        <div id="days40-readout" class="text-xs font-mono tabular-nums p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Dec 3 Dunkelflaute & Leaks -->
+    <section id="tab-dec3" role="tabpanel" aria-labelledby="tbtn-dec3" hidden class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 id="dec3-title" class="text-base font-semibold"></h2>
+            <p id="dec3-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div id="dec3-badge" class="text-xs font-mono tabular-nums px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] shrink-0"></div>
+        </div>
+        <div id="dec3-chart" class="w-full overflow-x-auto"></div>
+        <div id="dec3-findings" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-2 border-t border-[var(--border)]"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 id="reg-title" class="text-base font-semibold"></h2>
+        <div tabindex="0" role="region" aria-labelledby="reg-title" class="table-wrapper">
+          <table class="text-xs text-left">
+            <thead><tr id="reg-thead" class="text-[var(--muted-foreground)]"></tr></thead>
+            <tbody id="reg-tbody" class="font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 2026 Winter Spread Paradox -->
+    <section id="tab-season" role="tabpanel" aria-labelledby="tbtn-season" hidden class="tab-panel space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h2 id="sea-title" class="text-base font-semibold"></h2>
+          <p id="sea-sub" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+        <div id="season-chart" class="w-full overflow-x-auto"></div>
+        <div id="sea-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-2 border-t border-[var(--border)]"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <h2 id="sea-tbl-title" class="text-base font-semibold"></h2>
+        <div tabindex="0" role="region" aria-labelledby="sea-tbl-title" class="table-wrapper">
+          <table class="text-xs text-left">
+            <thead><tr id="sea-thead" class="text-[var(--muted-foreground)]"></tr></thead>
+            <tbody id="season-tbody" class="font-mono tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // EMBEDDED REAL MEASURED DATASETS (Compiled directly from SQLite DB)
+    // =========================================================================
+    const DATA = {"months26":[{"m":1,"im":1000,"comp":458,"eht":42,"tot":500,"heat":2044,"f26":11.01,"c26":9.81,"sp26":1.2,"fc26":10.99,"f25":11.41,"c25":9.86,"sp25":1.55,"proj_tot":500},{"m":2,"im":780,"comp":321,"eht":85,"tot":406,"heat":1637,"f26":9.66,"c26":8.73,"sp26":0.93,"fc26":9.66,"f25":12.85,"c25":11.97,"sp25":0.88,"proj_tot":406},{"m":3,"im":518,"comp":168,"eht":0,"tot":168,"heat":1095,"f26":9.92,"c26":6.66,"sp26":3.27,"fc26":9.89,"f25":9.46,"c25":6.91,"sp25":2.55,"proj_tot":168},{"m":4,"im":445,"comp":134,"eht":0,"tot":134,"heat":905,"f26":7.85,"c26":2.96,"sp26":4.89,"fc26":7.85,"f25":7.79,"c25":4.06,"sp25":3.74,"proj_tot":134},{"m":5,"im":333,"comp":83,"eht":0,"tot":83,"heat":510,"f26":9.75,"c26":4.35,"sp26":5.41,"fc26":9.7,"f25":6.73,"c25":2.1,"sp25":4.64,"proj_tot":83},{"m":6,"im":323,"comp":50,"eht":4,"tot":54,"heat":243,"f26":10.95,"c26":5.94,"sp26":5.01,"fc26":10.41,"f25":6.4,"c25":1.65,"sp25":4.75,"proj_tot":54},{"m":7,"im":290,"comp":47,"eht":17,"tot":64,"heat":228,"f26":10.54,"c26":4.99,"sp26":5.56,"fc26":10.52,"f25":8.78,"c25":6.02,"sp25":2.76,"proj_tot":64},{"m":8,"im":292,"comp":49,"eht":0,"tot":49,"heat":223,"f26":12.69,"c26":7.38,"sp26":5.31,"fc26":12.64,"f25":7.7,"c25":4.16,"sp25":3.53,"proj_tot":49},{"m":9,"im":271,"comp":43,"eht":0,"tot":43,"heat":224,"f26":14.48,"c26":9.55,"sp26":4.93,"fc26":14.06,"f25":8.35,"c25":5.64,"sp25":2.71,"proj_tot":43},{"m":10,"im":354,"comp":73,"eht":9,"tot":82,"heat":541,"f26":16.95,"c26":14.66,"sp26":2.29,"fc26":16.38,"f25":8.45,"c25":7.22,"sp25":1.23,"proj_tot":82},{"m":11,"im":596,"comp":228,"eht":31,"tot":259,"heat":1280,"f26":23.72,"c26":21.45,"sp26":2.27,"fc26":21.57,"f25":10.19,"c25":8.79,"sp25":1.4,"proj_tot":259},{"m":12,"im":723,"comp":22,"eht":0,"tot":22,"heat":148,"f26":33.78,"c26":26.68,"sp26":7.1,"fc26":22.81,"f25":9.35,"c25":8.23,"sp25":1.11,"proj_tot":222}],"days40":[{"d":"2026-10-25","t":10.5,"k":17,"e":9,"pf":1.31,"pa":0.12,"sh":-1.19,"pfc":1.31,"pac":0.12,"shc":-1.19,"bm":72.1,"pk":0.5,"ins":null,"fr":0,"m":"pre"},{"d":"2026-10-26","t":10.0,"k":2,"e":0,"pf":11.66,"pa":4.73,"sh":-6.92,"pfc":11.66,"pac":4.73,"shc":-6.92,"bm":84.1,"pk":0.0,"ins":null,"fr":0,"m":"pre"},{"d":"2026-10-27","t":12.3,"k":3,"e":0,"pf":15.51,"pa":13.49,"sh":-2.03,"pfc":15.4,"pac":13.49,"shc":-1.91,"bm":47.1,"pk":0.0,"ins":null,"fr":0,"m":"pre"},{"d":"2026-10-28","t":11.6,"k":3,"e":0,"pf":24.92,"pa":23.18,"sh":-1.74,"pfc":22.74,"pac":22.21,"shc":-0.52,"bm":57.0,"pk":9.3,"ins":null,"fr":0,"m":"pre"},{"d":"2026-10-29","t":11.5,"k":4,"e":0,"pf":31.49,"pa":31.41,"sh":-0.07,"pfc":24.63,"pac":24.98,"shc":0.35,"bm":33.8,"pk":0.0,"ins":null,"fr":0,"m":"pre"},{"d":"2026-10-30","t":10.6,"k":2,"e":0,"pf":26.86,"pa":25.9,"sh":-0.96,"pfc":24.09,"pac":23.45,"shc":-0.64,"bm":65.3,"pk":26.7,"ins":null,"fr":0,"m":"pre"},{"d":"2026-10-31","t":11.0,"k":4,"e":0,"pf":25.14,"pa":24.03,"sh":-1.11,"pfc":23.93,"pac":23.73,"shc":-0.2,"bm":58.2,"pk":0.0,"ins":null,"fr":0,"m":"pre"},{"d":"2026-11-01","t":10.5,"k":8,"e":3,"pf":25.59,"pa":24.37,"sh":-1.22,"pfc":24.44,"pac":24.29,"shc":-0.15,"bm":68.8,"pk":0.0,"ins":null,"fr":0,"m":"pre"},{"d":"2026-11-02","t":10.2,"k":3,"e":0,"pf":25.93,"pa":25.74,"sh":-0.19,"pfc":23.73,"pac":23.22,"shc":-0.51,"bm":50.7,"pk":40.1,"ins":null,"fr":0,"m":"pre"},{"d":"2026-11-03","t":10.3,"k":3,"e":0,"pf":25.28,"pa":26.31,"sh":1.02,"pfc":23.59,"pac":23.95,"shc":0.36,"bm":36.5,"pk":14.3,"ins":null,"fr":0,"m":"pre"},{"d":"2026-11-04","t":9.1,"k":5,"e":0,"pf":24.9,"pa":25.43,"sh":0.53,"pfc":23.3,"pac":23.74,"shc":0.44,"bm":43.8,"pk":25.0,"ins":null,"fr":0,"m":"pre"},{"d":"2026-11-05","t":7.7,"k":3,"e":0,"pf":25.74,"pa":25.29,"sh":-0.45,"pfc":22.98,"pac":22.93,"shc":-0.05,"bm":57.0,"pk":18.3,"ins":null,"fr":0,"m":"pre"},{"d":"2026-11-06","t":6.6,"k":5,"e":0,"pf":27.56,"pa":26.9,"sh":-0.67,"pfc":24.14,"pac":24.14,"shc":-0.01,"bm":58.5,"pk":19.0,"ins":null,"fr":0,"m":"pre"},{"d":"2026-11-07","t":4.8,"k":5,"e":0,"pf":25.98,"pa":24.49,"sh":-1.49,"pfc":24.07,"pac":23.85,"shc":-0.22,"bm":69.6,"pk":8.2,"ins":null,"fr":47,"m":"pre"},{"d":"2026-11-08","t":6.4,"k":13,"e":7,"pf":24.21,"pa":21.96,"sh":-2.25,"pfc":22.82,"pac":21.81,"shc":-1.01,"bm":82.4,"pk":2.9,"ins":null,"fr":36,"m":"pre"},{"d":"2026-11-09","t":7.4,"k":4,"e":0,"pf":34.56,"pa":25.06,"sh":-9.5,"pfc":24.35,"pac":23.06,"shc":-1.3,"bm":85.0,"pk":0.0,"ins":null,"fr":0,"m":"pre"},{"d":"2026-11-10","t":6.0,"k":11,"e":0,"pf":35.15,"pa":40.24,"sh":5.09,"pfc":24.86,"pac":25.0,"shc":0.14,"bm":21.3,"pk":13.3,"ins":null,"fr":16,"m":"pre"},{"d":"2026-11-11","t":4.7,"k":7,"e":0,"pf":31.66,"pa":24.71,"sh":-6.95,"pfc":23.71,"pac":22.19,"shc":-1.53,"bm":85.3,"pk":0.0,"ins":null,"fr":76,"m":"pre"},{"d":"2026-11-12","t":4.7,"k":7,"e":0,"pf":19.9,"pa":20.0,"sh":0.1,"pfc":19.9,"pac":20.0,"shc":0.1,"bm":57.6,"pk":18.4,"ins":null,"fr":57,"m":"pre"},{"d":"2026-11-13","t":5.4,"k":7,"e":0,"pf":16.17,"pa":14.31,"sh":-1.87,"pfc":16.17,"pac":14.31,"shc":-1.87,"bm":63.8,"pk":19.5,"ins":null,"fr":44,"m":"pre"},{"d":"2026-11-14","t":5.3,"k":7,"e":0,"pf":19.77,"pa":18.09,"sh":-1.68,"pfc":19.68,"pac":18.03,"shc":-1.65,"bm":69.4,"pk":12.0,"ins":null,"fr":43,"m":"pre"},{"d":"2026-11-15","t":4.5,"k":13,"e":3,"pf":13.97,"pa":12.84,"sh":-1.13,"pfc":13.97,"pac":12.84,"shc":-1.13,"bm":76.2,"pk":0.0,"ins":null,"fr":51,"m":"pre"},{"d":"2026-11-16","t":8.2,"k":4,"e":0,"pf":19.45,"pa":17.67,"sh":-1.77,"pfc":19.27,"pac":17.67,"shc":-1.6,"bm":67.9,"pk":0.0,"ins":98.3,"fr":0,"m":"bal"},{"d":"2026-11-17","t":5.8,"k":8,"e":0,"pf":21.16,"pa":19.96,"sh":-1.19,"pfc":21.02,"pac":19.89,"shc":-1.13,"bm":63.9,"pk":47.0,"ins":89.4,"fr":26,"m":"bal"},{"d":"2026-11-18","t":7.7,"k":3,"e":0,"pf":14.62,"pa":11.86,"sh":-2.77,"pfc":14.62,"pac":11.86,"shc":-2.77,"bm":77.8,"pk":0.0,"ins":86.0,"fr":0,"m":"bal"},{"d":"2026-11-19","t":5.9,"k":6,"e":0,"pf":22.48,"pa":20.04,"sh":-2.44,"pfc":22.08,"pac":19.9,"shc":-2.18,"bm":85.8,"pk":2.7,"ins":84.3,"fr":26,"m":"bal"},{"d":"2026-11-20","t":2.7,"k":8,"e":0,"pf":21.45,"pa":19.82,"sh":-1.63,"pfc":21.41,"pac":19.78,"shc":-1.63,"bm":66.7,"pk":6.8,"ins":78.0,"fr":100,"m":"bal"},{"d":"2026-11-21","t":4.4,"k":9,"e":0,"pf":18.79,"pa":17.57,"sh":-1.22,"pfc":18.79,"pac":17.57,"shc":-1.22,"bm":73.1,"pk":0.0,"ins":75.8,"fr":56,"m":"bal"},{"d":"2026-11-22","t":3.4,"k":15,"e":3,"pf":20.41,"pa":19.28,"sh":-1.13,"pfc":20.41,"pac":19.28,"shc":-1.13,"bm":79.7,"pk":0.0,"ins":90.3,"fr":79,"m":"bal"},{"d":"2026-11-23","t":1.4,"k":8,"e":0,"pf":24.04,"pa":21.28,"sh":-2.76,"pfc":22.44,"pac":20.55,"shc":-1.88,"bm":72.8,"pk":6.3,"ins":75.3,"fr":100,"m":"bal"},{"d":"2026-11-24","t":0.6,"k":13,"e":4,"pf":25.42,"pa":22.39,"sh":-3.02,"pfc":23.12,"pac":21.58,"shc":-1.54,"bm":78.2,"pk":2.0,"ins":82.3,"fr":100,"m":"bal"},{"d":"2026-11-25","t":1.5,"k":12,"e":0,"pf":24.63,"pa":24.23,"sh":-0.4,"pfc":23.26,"pac":23.19,"shc":-0.07,"bm":52.0,"pk":0.0,"ins":65.1,"fr":82,"m":"bal"},{"d":"2026-11-26","t":1.1,"k":12,"e":0,"pf":29.18,"pa":25.44,"sh":-3.73,"pfc":23.7,"pac":22.44,"shc":-1.26,"bm":74.6,"pk":11.8,"ins":67.8,"fr":89,"m":"bal"},{"d":"2026-11-27","t":2.0,"k":7,"e":0,"pf":30.18,"pa":26.66,"sh":-3.52,"pfc":24.4,"pac":23.74,"shc":-0.67,"bm":76.9,"pk":6.6,"ins":64.9,"fr":100,"m":"bal"},{"d":"2026-11-28","t":0.7,"k":15,"e":0,"pf":19.18,"pa":19.11,"sh":-0.07,"pfc":19.18,"pac":19.11,"shc":-0.07,"bm":50.4,"pk":2.9,"ins":66.2,"fr":90,"m":"bal"},{"d":"2026-11-29","t":0.5,"k":28,"e":11,"pf":19.0,"pa":16.83,"sh":-2.17,"pfc":19.0,"pac":16.83,"shc":-2.17,"bm":71.5,"pk":1.4,"ins":72.8,"fr":89,"m":"bal"},{"d":"2026-11-30","t":3.5,"k":10,"e":0,"pf":25.23,"pa":23.08,"sh":-2.14,"pfc":22.81,"pac":21.41,"shc":-1.4,"bm":65.6,"pk":6.5,"ins":71.4,"fr":100,"m":"bud"},{"d":"2026-12-01","t":3.6,"k":8,"e":0,"pf":21.76,"pa":20.64,"sh":-1.12,"pfc":21.52,"pac":20.48,"shc":-1.04,"bm":62.8,"pk":11.7,"ins":63.0,"fr":94,"m":"bud"},{"d":"2026-12-02","t":5.1,"k":9,"e":0,"pf":23.78,"pa":21.22,"sh":-2.56,"pfc":22.29,"pac":20.72,"shc":-1.58,"bm":68.7,"pk":6.1,"ins":78.9,"fr":47,"m":"bud"},{"d":"2026-12-03","t":6.5,"k":5,"e":0,"pf":55.8,"pa":45.53,"sh":-10.28,"pfc":24.61,"pac":24.25,"shc":-0.37,"bm":66.3,"pk":17.2,"ins":65.0,"fr":0,"m":"bud"}],"diurnal":[{"h":0,"ep":19.48,"all_pct":2.78,"bal_pct":3.22,"bud_pct":5.76,"im_all_pct":3.34,"im_sum_pct":5.03,"im_win_pct":2.62,"ep_all":17.4,"ep_sum":16.14,"ep_win":18.34},{"h":1,"ep":19.14,"all_pct":6.26,"bal_pct":6.35,"bud_pct":7.43,"im_all_pct":3.24,"im_sum_pct":4.18,"im_win_pct":2.85,"ep_all":16.76,"ep_sum":15.34,"ep_win":17.82},{"h":2,"ep":18.19,"all_pct":7.88,"bal_pct":7.52,"bud_pct":7.88,"im_all_pct":3.21,"im_sum_pct":2.67,"im_win_pct":3.45,"ep_all":16.25,"ep_sum":14.79,"ep_win":17.33},{"h":3,"ep":18.37,"all_pct":7.38,"bal_pct":8.07,"bud_pct":8.51,"im_all_pct":2.97,"im_sum_pct":2.21,"im_win_pct":3.3,"ep_all":15.98,"ep_sum":14.52,"ep_win":17.05},{"h":4,"ep":18.46,"all_pct":6.04,"bal_pct":8.18,"bud_pct":8.54,"im_all_pct":2.87,"im_sum_pct":1.87,"im_win_pct":3.3,"ep_all":16.02,"ep_sum":14.52,"ep_win":17.12},{"h":5,"ep":19.13,"all_pct":7.0,"bal_pct":8.85,"bud_pct":9.02,"im_all_pct":3.08,"im_sum_pct":1.73,"im_win_pct":3.65,"ep_all":16.78,"ep_sum":15.46,"ep_win":17.76},{"h":6,"ep":22.27,"all_pct":6.76,"bal_pct":8.1,"bud_pct":7.14,"im_all_pct":4.66,"im_sum_pct":1.78,"im_win_pct":5.88,"ep_all":19.61,"ep_sum":17.83,"ep_win":20.93},{"h":7,"ep":26.27,"all_pct":6.13,"bal_pct":7.08,"bud_pct":5.64,"im_all_pct":5.01,"im_sum_pct":3.54,"im_win_pct":5.64,"ep_all":22.3,"ep_sum":18.87,"ep_win":24.83},{"h":8,"ep":27.66,"all_pct":5.0,"bal_pct":5.74,"bud_pct":4.68,"im_all_pct":4.63,"im_sum_pct":3.36,"im_win_pct":5.16,"ep_all":22.48,"ep_sum":17.25,"ep_win":26.35},{"h":9,"ep":25.74,"all_pct":5.23,"bal_pct":4.38,"bud_pct":3.7,"im_all_pct":4.4,"im_sum_pct":3.18,"im_win_pct":4.92,"ep_all":19.82,"ep_sum":13.78,"ep_win":24.29},{"h":10,"ep":23.54,"all_pct":4.99,"bal_pct":3.72,"bud_pct":3.3,"im_all_pct":4.78,"im_sum_pct":3.37,"im_win_pct":5.38,"ep_all":17.02,"ep_sum":10.46,"ep_win":21.87},{"h":11,"ep":22.13,"all_pct":4.61,"bal_pct":3.06,"bud_pct":0.77,"im_all_pct":5.2,"im_sum_pct":4.19,"im_win_pct":5.62,"ep_all":14.58,"ep_sum":7.46,"ep_win":19.84},{"h":12,"ep":21.57,"all_pct":5.99,"bal_pct":3.13,"bud_pct":0.0,"im_all_pct":9.47,"im_sum_pct":14.94,"im_win_pct":7.15,"ep_all":13.0,"ep_sum":5.3,"ep_win":18.69},{"h":13,"ep":22.2,"all_pct":4.13,"bal_pct":3.07,"bud_pct":3.03,"im_all_pct":7.81,"im_sum_pct":9.87,"im_win_pct":6.93,"ep_all":12.58,"ep_sum":4.28,"ep_win":18.72},{"h":14,"ep":23.96,"all_pct":4.6,"bal_pct":4.42,"bud_pct":2.68,"im_all_pct":5.14,"im_sum_pct":4.24,"im_win_pct":5.52,"ep_all":13.53,"ep_sum":4.7,"ep_win":20.05},{"h":15,"ep":26.84,"all_pct":3.24,"bal_pct":2.08,"bud_pct":1.43,"im_all_pct":3.98,"im_sum_pct":3.2,"im_win_pct":4.3,"ep_all":15.76,"ep_sum":6.45,"ep_win":22.65},{"h":16,"ep":29.8,"all_pct":1.71,"bal_pct":0.91,"bud_pct":1.33,"im_all_pct":3.87,"im_sum_pct":3.69,"im_win_pct":3.94,"ep_all":18.68,"ep_sum":9.45,"ep_win":25.5},{"h":17,"ep":31.63,"all_pct":1.99,"bal_pct":1.16,"bud_pct":2.18,"im_all_pct":3.82,"im_sum_pct":3.56,"im_win_pct":3.93,"ep_all":22.19,"ep_sum":14.36,"ep_win":27.97},{"h":18,"ep":30.99,"all_pct":1.55,"bal_pct":0.8,"bud_pct":2.67,"im_all_pct":3.52,"im_sum_pct":3.56,"im_win_pct":3.5,"ep_all":24.65,"ep_sum":19.33,"ep_win":28.58},{"h":19,"ep":29.45,"all_pct":0.92,"bal_pct":1.04,"bud_pct":2.21,"im_all_pct":3.62,"im_sum_pct":4.76,"im_win_pct":3.13,"ep_all":26.17,"ep_sum":23.87,"ep_win":27.87},{"h":20,"ep":26.42,"all_pct":0.78,"bal_pct":1.46,"bud_pct":0.94,"im_all_pct":2.76,"im_sum_pct":3.33,"im_win_pct":2.52,"ep_all":24.0,"ep_sum":23.0,"ep_win":24.75},{"h":21,"ep":23.67,"all_pct":1.13,"bal_pct":1.8,"bud_pct":2.84,"im_all_pct":2.92,"im_sum_pct":3.77,"im_win_pct":2.56,"ep_all":21.23,"ep_sum":20.2,"ep_win":21.99},{"h":22,"ep":22.29,"all_pct":1.96,"bal_pct":2.76,"bud_pct":4.93,"im_all_pct":2.87,"im_sum_pct":3.96,"im_win_pct":2.4,"ep_all":19.79,"ep_sum":18.53,"ep_win":20.71},{"h":23,"ep":20.29,"all_pct":1.96,"bal_pct":3.13,"bud_pct":3.37,"im_all_pct":2.83,"im_sum_pct":3.99,"im_win_pct":2.34,"ep_all":17.97,"ep_sum":16.8,"ep_win":18.84}],"dec3":[{"h":0,"ep":24.02,"bk":0.366,"ek":0,"sch":1},{"h":1,"ep":23.44,"bk":0.39,"ek":0,"sch":1},{"h":2,"ep":23.26,"bk":0.403,"ek":0,"sch":1},{"h":3,"ep":22.68,"bk":0.403,"ek":1,"sch":1},{"h":4,"ep":23.4,"bk":0.403,"ek":0,"sch":1},{"h":5,"ep":26.03,"bk":0.403,"ek":0,"sch":1},{"h":6,"ep":32.02,"bk":0.308,"ek":1,"sch":1},{"h":7,"ep":60.0,"bk":0.191,"ek":0,"sch":1},{"h":8,"ep":80.4,"bk":0.191,"ek":1,"sch":1},{"h":9,"ep":77.92,"bk":0.191,"ek":0,"sch":1},{"h":10,"ep":65.72,"bk":0.144,"ek":0,"sch":0},{"h":11,"ep":61.96,"bk":0.0,"ek":0,"sch":0},{"h":12,"ep":62.86,"bk":0.0,"ek":0,"sch":0},{"h":13,"ep":71.36,"bk":0.219,"ek":1,"sch":0},{"h":14,"ep":81.72,"bk":0.144,"ek":0,"sch":0},{"h":15,"ep":89.64,"bk":0.0,"ek":0,"sch":0},{"h":16,"ep":93.69,"bk":0.188,"ek":0,"sch":0},{"h":17,"ep":90.33,"bk":0.205,"ek":0,"sch":0},{"h":18,"ep":91.26,"bk":0.144,"ek":1,"sch":0},{"h":19,"ep":77.18,"bk":0.082,"ek":0,"sch":0},{"h":20,"ep":57.06,"bk":0.239,"ek":0,"sch":0},{"h":21,"ep":41.38,"bk":0.191,"ek":0,"sch":0},{"h":22,"ep":32.99,"bk":0.097,"ek":0,"sch":0},{"h":23,"ep":29.0,"bk":0.097,"ek":0,"sch":0}],"imsysDays":[{"d":"2026-08-08","ym":"2026-08","k":13.46,"pf":9.91,"pa":11.77,"sh":1.86,"pfc":9.91,"pac":11.77,"shc":1.86,"bm":40.3,"pk":14.4,"c24":4.95,"clim":5.36,"cdyn":5.4},{"d":"2026-08-09","ym":"2026-08","k":11.09,"pf":9.45,"pa":9.31,"sh":-0.13,"pfc":9.45,"pac":9.31,"shc":-0.13,"bm":52.3,"pk":11.7,"c24":4.08,"clim":4.09,"cdyn":4.13},{"d":"2026-08-10","ym":"2026-08","k":12.79,"pf":11.79,"pa":11.95,"sh":0.15,"pfc":11.79,"pac":11.95,"shc":0.15,"bm":48.3,"pk":30.1,"c24":4.71,"clim":5.12,"cdyn":5.16},{"d":"2026-08-11","ym":"2026-08","k":10.04,"pf":11.04,"pa":10.46,"sh":-0.58,"pfc":11.04,"pac":10.46,"shc":-0.58,"bm":45.7,"pk":17.6,"c24":3.69,"clim":3.84,"cdyn":3.87},{"d":"2026-08-12","ym":"2026-08","k":10.72,"pf":13.84,"pa":13.18,"sh":-0.66,"pfc":13.35,"pac":12.86,"shc":-0.49,"bm":55.5,"pk":26.2,"c24":3.94,"clim":4.41,"cdyn":4.48},{"d":"2026-08-13","ym":"2026-08","k":10.65,"pf":14.71,"pa":12.6,"sh":-2.1,"pfc":13.86,"pac":12.26,"shc":-1.61,"bm":61.3,"pk":24.6,"c24":3.92,"clim":4.3,"cdyn":4.38},{"d":"2026-08-14","ym":"2026-08","k":7.07,"pf":14.03,"pa":14.1,"sh":0.07,"pfc":13.91,"pac":13.97,"shc":0.06,"bm":44.7,"pk":21.7,"c24":2.6,"clim":3.0,"cdyn":3.03},{"d":"2026-08-15","ym":"2026-08","k":11.4,"pf":12.01,"pa":10.3,"sh":-1.71,"pfc":12.01,"pac":10.3,"shc":-1.71,"bm":49.8,"pk":17.9,"c24":4.2,"clim":4.34,"cdyn":4.37},{"d":"2026-08-16","ym":"2026-08","k":9.95,"pf":13.81,"pa":13.83,"sh":0.02,"pfc":13.81,"pac":13.83,"shc":0.02,"bm":46.8,"pk":23.8,"c24":3.66,"clim":4.2,"cdyn":4.23},{"d":"2026-08-17","ym":"2026-08","k":8.89,"pf":17.67,"pa":17.61,"sh":-0.06,"pfc":17.67,"pac":17.61,"shc":-0.06,"bm":38.8,"pk":21.7,"c24":3.27,"clim":4.16,"cdyn":4.18},{"d":"2026-08-18","ym":"2026-08","k":8.79,"pf":16.39,"pa":16.44,"sh":0.05,"pfc":16.39,"pac":16.44,"shc":0.05,"bm":47.5,"pk":25.7,"c24":3.24,"clim":3.99,"cdyn":4.02},{"d":"2026-08-19","ym":"2026-08","k":9.19,"pf":16.6,"pa":16.02,"sh":-0.58,"pfc":16.6,"pac":16.02,"shc":-0.58,"bm":58.1,"pk":14.9,"c24":3.38,"clim":4.12,"cdyn":4.15},{"d":"2026-08-20","ym":"2026-08","k":8.54,"pf":14.82,"pa":13.52,"sh":-1.31,"pfc":14.82,"pac":13.52,"shc":-1.31,"bm":59.8,"pk":17.5,"c24":3.14,"clim":3.58,"cdyn":3.6},{"d":"2026-08-21","ym":"2026-08","k":7.79,"pf":16.96,"pa":16.41,"sh":-0.54,"pfc":16.96,"pac":16.41,"shc":-0.54,"bm":58.8,"pk":17.2,"c24":2.87,"clim":3.53,"cdyn":3.55},{"d":"2026-08-22","ym":"2026-08","k":10.43,"pf":10.15,"pa":7.33,"sh":-2.81,"pfc":10.15,"pac":7.33,"shc":-2.81,"bm":64.5,"pk":16.0,"c24":3.84,"clim":3.6,"cdyn":3.63},{"d":"2026-08-23","ym":"2026-08","k":9.12,"pf":8.56,"pa":6.63,"sh":-1.93,"pfc":8.56,"pac":6.63,"shc":-1.93,"bm":61.0,"pk":11.8,"c24":3.35,"clim":3.07,"cdyn":3.1},{"d":"2026-08-24","ym":"2026-08","k":7.97,"pf":14.32,"pa":11.47,"sh":-2.85,"pfc":14.32,"pac":11.47,"shc":-2.85,"bm":62.2,"pk":16.6,"c24":2.93,"clim":3.15,"cdyn":3.17},{"d":"2026-08-25","ym":"2026-08","k":7.17,"pf":14.14,"pa":13.13,"sh":-1.02,"pfc":14.14,"pac":13.13,"shc":-1.02,"bm":53.8,"pk":25.3,"c24":2.64,"clim":2.97,"cdyn":2.99},{"d":"2026-08-26","ym":"2026-08","k":12.06,"pf":15.37,"pa":13.53,"sh":-1.84,"pfc":15.37,"pac":13.53,"shc":-1.84,"bm":62.7,"pk":19.8,"c24":4.44,"clim":5.05,"cdyn":5.09},{"d":"2026-08-27","ym":"2026-08","k":8.22,"pf":12.55,"pa":10.48,"sh":-2.07,"pfc":12.55,"pac":10.48,"shc":-2.07,"bm":57.8,"pk":16.5,"c24":3.03,"clim":3.15,"cdyn":3.17},{"d":"2026-08-28","ym":"2026-08","k":8.4,"pf":14.36,"pa":13.76,"sh":-0.59,"pfc":14.36,"pac":13.76,"shc":-0.59,"bm":57.1,"pk":10.8,"c24":3.09,"clim":3.54,"cdyn":3.57},{"d":"2026-08-29","ym":"2026-08","k":10.71,"pf":8.63,"pa":5.5,"sh":-3.14,"pfc":8.63,"pac":5.5,"shc":-3.14,"bm":67.5,"pk":20.7,"c24":3.94,"clim":3.46,"cdyn":3.5},{"d":"2026-08-30","ym":"2026-08","k":8.66,"pf":7.56,"pa":6.52,"sh":-1.04,"pfc":7.56,"pac":6.52,"shc":-1.04,"bm":59.1,"pk":14.9,"c24":3.19,"clim":2.91,"cdyn":2.93},{"d":"2026-08-31","ym":"2026-08","k":9.65,"pf":11.19,"pa":8.77,"sh":-2.42,"pfc":11.19,"pac":8.77,"shc":-2.42,"bm":56.4,"pk":24.6,"c24":3.55,"clim":3.5,"cdyn":3.53},{"d":"2026-09-01","ym":"2026-09","k":7.41,"pf":14.38,"pa":13.18,"sh":-1.2,"pfc":14.38,"pac":13.18,"shc":-1.2,"bm":59.0,"pk":22.0,"c24":2.73,"clim":3.08,"cdyn":3.1},{"d":"2026-09-02","ym":"2026-09","k":9.21,"pf":16.37,"pa":14.15,"sh":-2.22,"pfc":16.37,"pac":14.15,"shc":-2.22,"bm":67.5,"pk":17.4,"c24":3.39,"clim":3.92,"cdyn":3.95},{"d":"2026-09-03","ym":"2026-09","k":10.44,"pf":13.36,"pa":10.88,"sh":-2.48,"pfc":13.36,"pac":10.88,"shc":-2.48,"bm":59.1,"pk":12.6,"c24":3.84,"clim":4.05,"cdyn":4.08},{"d":"2026-09-04","ym":"2026-09","k":9.05,"pf":8.9,"pa":8.39,"sh":-0.51,"pfc":8.9,"pac":8.39,"shc":-0.51,"bm":48.5,"pk":28.0,"c24":3.33,"clim":3.24,"cdyn":3.26},{"d":"2026-09-05","ym":"2026-09","k":8.96,"pf":4.21,"pa":2.91,"sh":-1.3,"pfc":4.21,"pac":2.91,"shc":-1.3,"bm":65.0,"pk":15.7,"c24":3.3,"clim":2.62,"cdyn":2.65},{"d":"2026-09-06","ym":"2026-09","k":8.37,"pf":10.76,"pa":8.09,"sh":-2.66,"pfc":10.76,"pac":8.09,"shc":-2.66,"bm":66.4,"pk":14.4,"c24":3.08,"clim":2.97,"cdyn":2.99},{"d":"2026-09-07","ym":"2026-09","k":6.11,"pf":15.59,"pa":14.32,"sh":-1.26,"pfc":15.58,"pac":14.32,"shc":-1.26,"bm":53.8,"pk":18.2,"c24":2.25,"clim":2.62,"cdyn":2.64},{"d":"2026-09-08","ym":"2026-09","k":7.92,"pf":14.66,"pa":11.39,"sh":-3.26,"pfc":14.59,"pac":11.35,"shc":-3.24,"bm":57.6,"pk":22.9,"c24":2.91,"clim":3.11,"cdyn":3.14},{"d":"2026-09-09","ym":"2026-09","k":10.1,"pf":14.32,"pa":13.2,"sh":-1.11,"pfc":14.32,"pac":13.2,"shc":-1.11,"bm":57.5,"pk":19.1,"c24":3.72,"clim":4.19,"cdyn":4.22},{"d":"2026-09-10","ym":"2026-09","k":7.39,"pf":19.18,"pa":16.46,"sh":-2.72,"pfc":17.46,"pac":14.73,"shc":-2.73,"bm":67.5,"pk":16.8,"c24":2.72,"clim":3.2,"cdyn":3.38},{"d":"2026-09-11","ym":"2026-09","k":7.14,"pf":19.52,"pa":17.47,"sh":-2.05,"pfc":19.05,"pac":17.16,"shc":-1.89,"bm":65.0,"pk":13.2,"c24":2.63,"clim":3.3,"cdyn":3.35},{"d":"2026-09-12","ym":"2026-09","k":9.89,"pf":13.8,"pa":7.37,"sh":-6.43,"pfc":13.8,"pac":7.37,"shc":-6.43,"bm":76.8,"pk":10.1,"c24":3.64,"clim":3.42,"cdyn":3.45},{"d":"2026-09-13","ym":"2026-09","k":9.59,"pf":16.61,"pa":14.99,"sh":-1.62,"pfc":16.61,"pac":14.99,"shc":-1.62,"bm":62.0,"pk":19.5,"c24":3.53,"clim":4.19,"cdyn":4.21},{"d":"2026-09-14","ym":"2026-09","k":8.92,"pf":25.65,"pa":24.09,"sh":-1.57,"pfc":21.15,"pac":20.83,"shc":-0.32,"bm":55.7,"pk":26.6,"c24":3.28,"clim":4.51,"cdyn":4.88},{"d":"2026-09-15","ym":"2026-09","k":8.77,"pf":18.01,"pa":12.92,"sh":-5.09,"pfc":17.62,"pac":12.64,"shc":-4.98,"bm":65.3,"pk":18.8,"c24":3.23,"clim":3.58,"cdyn":3.64},{"d":"2026-09-16","ym":"2026-09","k":6.72,"pf":18.23,"pa":16.73,"sh":-1.5,"pfc":18.17,"pac":16.69,"shc":-1.48,"bm":59.1,"pk":19.6,"c24":2.47,"clim":3.07,"cdyn":3.09},{"d":"2026-09-17","ym":"2026-09","k":8.93,"pf":14.29,"pa":10.95,"sh":-3.34,"pfc":14.29,"pac":10.95,"shc":-3.34,"bm":62.4,"pk":32.1,"c24":3.29,"clim":3.47,"cdyn":3.5},{"d":"2026-09-18","ym":"2026-09","k":9.47,"pf":12.05,"pa":8.47,"sh":-3.58,"pfc":12.05,"pac":8.47,"shc":-3.58,"bm":63.3,"pk":16.6,"c24":3.49,"clim":3.4,"cdyn":3.43},{"d":"2026-09-22","ym":"2026-09","k":10.97,"pf":22.62,"pa":22.87,"sh":0.25,"pfc":19.42,"pac":17.31,"shc":-2.12,"bm":65.4,"pk":21.8,"c24":4.04,"clim":5.09,"cdyn":5.85},{"d":"2026-09-23","ym":"2026-09","k":10.58,"pf":18.07,"pa":17.8,"sh":-0.27,"pfc":17.27,"pac":17.14,"shc":-0.13,"bm":56.6,"pk":31.2,"c24":3.89,"clim":4.89,"cdyn":5.0},{"d":"2026-09-24","ym":"2026-09","k":11.43,"pf":13.81,"pa":11.44,"sh":-2.37,"pfc":13.68,"pac":11.34,"shc":-2.34,"bm":57.1,"pk":20.3,"c24":4.21,"clim":4.49,"cdyn":4.54},{"d":"2026-09-25","ym":"2026-09","k":12.95,"pf":17.66,"pa":13.38,"sh":-4.29,"pfc":17.26,"pac":13.16,"shc":-4.1,"bm":63.9,"pk":10.9,"c24":4.77,"clim":5.37,"cdyn":5.44},{"d":"2026-09-26","ym":"2026-09","k":10.84,"pf":15.01,"pa":10.03,"sh":-4.98,"pfc":15.01,"pac":10.03,"shc":-4.98,"bm":65.0,"pk":9.1,"c24":3.99,"clim":4.09,"cdyn":4.12},{"d":"2026-09-27","ym":"2026-09","k":8.69,"pf":11.11,"pa":10.43,"sh":-0.67,"pfc":11.11,"pac":10.43,"shc":-0.67,"bm":54.2,"pk":23.7,"c24":3.2,"clim":3.32,"cdyn":3.35},{"d":"2026-09-28","ym":"2026-09","k":7.59,"pf":19.54,"pa":16.65,"sh":-2.88,"pfc":18.74,"pac":16.17,"shc":-2.56,"bm":70.9,"pk":12.9,"c24":2.79,"clim":3.42,"cdyn":3.49},{"d":"2026-09-29","ym":"2026-09","k":6.83,"pf":16.58,"pa":14.34,"sh":-2.25,"pfc":16.58,"pac":14.34,"shc":-2.25,"bm":62.5,"pk":19.0,"c24":2.52,"clim":2.93,"cdyn":2.95},{"d":"2026-09-30","ym":"2026-09","k":9.44,"pf":14.07,"pa":11.55,"sh":-2.53,"pfc":14.06,"pac":11.54,"shc":-2.52,"bm":61.6,"pk":9.7,"c24":3.47,"clim":3.73,"cdyn":3.76},{"d":"2026-10-01","ym":"2026-10","k":6.65,"pf":19.52,"pa":19.26,"sh":-0.26,"pfc":19.11,"pac":18.9,"shc":-0.21,"bm":54.1,"pk":18.2,"c24":2.45,"clim":3.21,"cdyn":3.26},{"d":"2026-10-02","ym":"2026-10","k":8.27,"pf":20.05,"pa":19.16,"sh":-0.89,"pfc":19.46,"pac":18.76,"shc":-0.71,"bm":54.9,"pk":12.3,"c24":3.04,"clim":3.98,"cdyn":4.04},{"d":"2026-10-03","ym":"2026-10","k":11.23,"pf":16.9,"pa":13.2,"sh":-3.7,"pfc":16.9,"pac":13.2,"shc":-3.7,"bm":70.3,"pk":15.7,"c24":4.13,"clim":4.66,"cdyn":4.7},{"d":"2026-10-04","ym":"2026-10","k":10.18,"pf":16.83,"pa":13.72,"sh":-3.1,"pfc":16.83,"pac":13.72,"shc":-3.1,"bm":68.6,"pk":14.2,"c24":3.75,"clim":4.29,"cdyn":4.32},{"d":"2026-10-05","ym":"2026-10","k":7.62,"pf":15.66,"pa":17.2,"sh":1.54,"pfc":15.63,"pac":17.05,"shc":1.42,"bm":40.3,"pk":37.4,"c24":2.8,"clim":3.51,"cdyn":3.55},{"d":"2026-10-06","ym":"2026-10","k":8.67,"pf":20.17,"pa":17.54,"sh":-2.63,"pfc":18.89,"pac":16.7,"shc":-2.18,"bm":67.8,"pk":18.6,"c24":3.19,"clim":3.96,"cdyn":4.07},{"d":"2026-10-07","ym":"2026-10","k":9.3,"pf":19.2,"pa":17.0,"sh":-2.2,"pfc":19.02,"pac":16.9,"shc":-2.12,"bm":68.5,"pk":14.8,"c24":3.42,"clim":4.27,"cdyn":4.31},{"d":"2026-10-08","ym":"2026-10","k":9.39,"pf":13.93,"pa":13.04,"sh":-0.89,"pfc":13.93,"pac":13.04,"shc":-0.89,"bm":63.0,"pk":13.2,"c24":3.45,"clim":3.88,"cdyn":3.91},{"d":"2026-10-09","ym":"2026-10","k":7.71,"pf":7.86,"pa":7.02,"sh":-0.84,"pfc":7.86,"pac":7.02,"shc":-0.84,"bm":63.1,"pk":31.0,"c24":2.84,"clim":2.63,"cdyn":2.66},{"d":"2026-10-10","ym":"2026-10","k":11.5,"pf":5.11,"pa":2.65,"sh":-2.45,"pfc":5.11,"pac":2.65,"shc":-2.45,"bm":71.5,"pk":30.0,"c24":4.23,"clim":3.33,"cdyn":3.36},{"d":"2026-10-11","ym":"2026-10","k":9.15,"pf":12.23,"pa":10.76,"sh":-1.47,"pfc":12.23,"pac":10.76,"shc":-1.47,"bm":57.7,"pk":25.1,"c24":3.37,"clim":3.53,"cdyn":3.56},{"d":"2026-10-12","ym":"2026-10","k":10.74,"pf":19.72,"pa":17.91,"sh":-1.81,"pfc":19.32,"pac":17.66,"shc":-1.66,"bm":67.0,"pk":13.6,"c24":3.95,"clim":5.03,"cdyn":5.09},{"d":"2026-10-13","ym":"2026-10","k":10.78,"pf":16.02,"pa":15.86,"sh":-0.17,"pfc":16.02,"pac":15.86,"shc":-0.17,"bm":50.5,"pk":33.2,"c24":3.97,"clim":4.82,"cdyn":4.85},{"d":"2026-10-14","ym":"2026-10","k":11.79,"pf":17.9,"pa":16.69,"sh":-1.21,"pfc":17.48,"pac":16.43,"shc":-1.04,"bm":56.0,"pk":24.5,"c24":4.34,"clim":5.35,"cdyn":5.42},{"d":"2026-10-15","ym":"2026-10","k":14.37,"pf":18.73,"pa":16.17,"sh":-2.56,"pfc":18.63,"pac":16.12,"shc":-2.51,"bm":65.6,"pk":20.3,"c24":5.29,"clim":6.46,"cdyn":6.52},{"d":"2026-10-16","ym":"2026-10","k":9.5,"pf":21.07,"pa":20.03,"sh":-1.04,"pfc":20.84,"pac":19.9,"shc":-0.95,"bm":58.9,"pk":16.6,"c24":3.5,"clim":4.7,"cdyn":4.74},{"d":"2026-10-17","ym":"2026-10","k":9.31,"pf":16.83,"pa":16.88,"sh":0.05,"pfc":16.83,"pac":16.88,"shc":0.05,"bm":54.3,"pk":35.3,"c24":3.43,"clim":4.27,"cdyn":4.3},{"d":"2026-10-18","ym":"2026-10","k":11.77,"pf":17.52,"pa":17.89,"sh":0.37,"pfc":17.52,"pac":17.89,"shc":0.37,"bm":46.6,"pk":24.1,"c24":4.33,"clim":5.54,"cdyn":5.58},{"d":"2026-10-19","ym":"2026-10","k":13.35,"pf":20.84,"pa":20.18,"sh":-0.66,"pfc":20.46,"pac":19.96,"shc":-0.5,"bm":53.5,"pk":17.8,"c24":4.91,"clim":6.62,"cdyn":6.69},{"d":"2026-10-20","ym":"2026-10","k":11.83,"pf":19.57,"pa":19.41,"sh":-0.16,"pfc":19.52,"pac":19.34,"shc":-0.18,"bm":53.4,"pk":24.2,"c24":4.35,"clim":5.78,"cdyn":5.82},{"d":"2026-10-21","ym":"2026-10","k":15.48,"pf":21.19,"pa":21.66,"sh":0.46,"pfc":20.98,"pac":21.5,"shc":0.52,"bm":43.0,"pk":21.2,"c24":5.7,"clim":7.96,"cdyn":8.03},{"d":"2026-10-22","ym":"2026-10","k":9.39,"pf":14.86,"pa":14.56,"sh":-0.31,"pfc":14.71,"pac":14.4,"shc":-0.3,"bm":51.6,"pk":23.6,"c24":3.45,"clim":4.03,"cdyn":4.08},{"d":"2026-10-23","ym":"2026-10","k":12.99,"pf":13.76,"pa":13.07,"sh":-0.68,"pfc":13.76,"pac":13.07,"shc":-0.68,"bm":70.4,"pk":48.5,"c24":4.78,"clim":5.37,"cdyn":5.41},{"d":"2026-10-24","ym":"2026-10","k":14.09,"pf":3.01,"pa":2.72,"sh":-0.29,"pfc":3.01,"pac":2.72,"shc":-0.29,"bm":60.3,"pk":31.4,"c24":5.19,"clim":4.09,"cdyn":4.13},{"d":"2026-10-25","ym":"2026-10","k":22.77,"pf":1.37,"pa":0.56,"sh":-0.81,"pfc":1.37,"pac":0.56,"shc":-0.81,"bm":79.9,"pk":11.9,"c24":8.38,"clim":6.03,"cdyn":6.09},{"d":"2026-10-26","ym":"2026-10","k":10.04,"pf":11.66,"pa":10.5,"sh":-1.16,"pfc":11.66,"pac":10.5,"shc":-1.16,"bm":51.6,"pk":15.3,"c24":3.7,"clim":3.85,"cdyn":3.88},{"d":"2026-10-27","ym":"2026-10","k":14.74,"pf":15.51,"pa":14.63,"sh":-0.88,"pfc":15.4,"pac":14.48,"shc":-0.92,"bm":48.8,"pk":15.9,"c24":5.43,"clim":6.35,"cdyn":6.42},{"d":"2026-10-28","ym":"2026-10","k":15.28,"pf":24.92,"pa":24.29,"sh":-0.63,"pfc":22.74,"pac":22.53,"shc":-0.21,"bm":51.6,"pk":15.9,"c24":5.62,"clim":8.04,"cdyn":8.41},{"d":"2026-10-29","ym":"2026-10","k":13.17,"pf":31.48,"pa":31.4,"sh":-0.09,"pfc":24.63,"pac":24.62,"shc":-0.01,"bm":45.8,"pk":13.5,"c24":4.85,"clim":7.26,"cdyn":8.36},{"d":"2026-10-30","ym":"2026-10","k":9.82,"pf":26.86,"pa":26.77,"sh":-0.09,"pfc":24.09,"pac":23.92,"shc":-0.17,"bm":52.4,"pk":25.6,"c24":3.62,"clim":5.33,"cdyn":5.69},{"d":"2026-10-31","ym":"2026-10","k":12.83,"pf":25.14,"pa":24.69,"sh":-0.45,"pfc":23.93,"pac":23.84,"shc":-0.09,"bm":52.6,"pk":12.2,"c24":4.72,"clim":6.95,"cdyn":7.12},{"d":"2026-11-01","ym":"2026-11","k":20.8,"pf":25.59,"pa":24.98,"sh":-0.61,"pfc":24.44,"pac":24.33,"shc":-0.11,"bm":64.2,"pk":11.6,"c24":7.66,"clim":11.39,"cdyn":11.61},{"d":"2026-11-02","ym":"2026-11","k":12.65,"pf":25.93,"pa":25.5,"sh":-0.43,"pfc":23.73,"pac":23.56,"shc":-0.17,"bm":54.1,"pk":24.7,"c24":4.66,"clim":6.81,"cdyn":7.14},{"d":"2026-11-03","ym":"2026-11","k":10.42,"pf":25.28,"pa":26.25,"sh":0.96,"pfc":23.59,"pac":23.91,"shc":0.32,"bm":37.9,"pk":22.7,"c24":3.83,"clim":5.65,"cdyn":5.97},{"d":"2026-11-04","ym":"2026-11","k":14.64,"pf":24.9,"pa":24.7,"sh":-0.2,"pfc":23.3,"pac":23.42,"shc":0.12,"bm":52.3,"pk":17.3,"c24":5.39,"clim":7.86,"cdyn":8.13},{"d":"2026-11-05","ym":"2026-11","k":11.84,"pf":25.74,"pa":25.74,"sh":0.0,"pfc":22.98,"pac":22.99,"shc":0.01,"bm":52.4,"pk":22.1,"c24":4.36,"clim":6.29,"cdyn":6.71},{"d":"2026-11-06","ym":"2026-11","k":12.41,"pf":27.56,"pa":27.22,"sh":-0.35,"pfc":24.14,"pac":24.17,"shc":0.03,"bm":54.9,"pk":20.8,"c24":4.57,"clim":6.77,"cdyn":7.26},{"d":"2026-11-07","ym":"2026-11","k":15.29,"pf":25.98,"pa":25.1,"sh":-0.88,"pfc":24.07,"pac":23.77,"shc":-0.29,"bm":66.0,"pk":16.2,"c24":5.63,"clim":8.27,"cdyn":8.56},{"d":"2026-11-08","ym":"2026-11","k":22.91,"pf":24.21,"pa":22.7,"sh":-1.51,"pfc":22.82,"pac":22.1,"shc":-0.71,"bm":73.8,"pk":9.8,"c24":8.43,"clim":11.94,"cdyn":12.17},{"d":"2026-11-09","ym":"2026-11","k":15.27,"pf":34.56,"pa":31.31,"sh":-3.25,"pfc":24.35,"pac":23.83,"shc":-0.53,"bm":61.1,"pk":13.6,"c24":5.62,"clim":8.27,"cdyn":9.67},{"d":"2026-11-10","ym":"2026-11","k":20.7,"pf":35.15,"pa":40.05,"sh":4.9,"pfc":24.86,"pac":24.97,"shc":0.11,"bm":21.9,"pk":18.5,"c24":7.62,"clim":11.49,"cdyn":15.27},{"d":"2026-11-11","ym":"2026-11","k":20.23,"pf":31.66,"pa":29.34,"sh":-2.32,"pfc":23.71,"pac":23.27,"shc":-0.44,"bm":62.2,"pk":10.2,"c24":7.45,"clim":10.82,"cdyn":12.35},{"d":"2026-11-12","ym":"2026-11","k":18.67,"pf":19.9,"pa":19.91,"sh":0.0,"pfc":19.9,"pac":19.91,"shc":0.0,"bm":56.2,"pk":21.7,"c24":6.87,"clim":9.24,"cdyn":9.3},{"d":"2026-11-13","ym":"2026-11","k":17.44,"pf":16.17,"pa":15.11,"sh":-1.06,"pfc":16.17,"pac":15.11,"shc":-1.06,"bm":56.3,"pk":22.6,"c24":6.42,"clim":7.64,"cdyn":7.69},{"d":"2026-11-14","ym":"2026-11","k":17.81,"pf":19.77,"pa":18.08,"sh":-1.69,"pfc":19.68,"pac":18.02,"shc":-1.66,"bm":68.8,"pk":13.9,"c24":6.55,"clim":8.41,"cdyn":8.48},{"d":"2026-11-15","ym":"2026-11","k":25.55,"pf":13.97,"pa":12.67,"sh":-1.3,"pfc":13.97,"pac":12.67,"shc":-1.3,"bm":79.2,"pk":11.5,"c24":9.4,"clim":10.44,"cdyn":10.52},{"d":"2026-11-16","ym":"2026-11","k":13.3,"pf":19.45,"pa":18.7,"sh":-0.75,"pfc":19.27,"pac":18.61,"shc":-0.66,"bm":58.5,"pk":10.3,"c24":4.9,"clim":6.38,"cdyn":6.43},{"d":"2026-11-17","ym":"2026-11","k":19.29,"pf":21.16,"pa":20.72,"sh":-0.43,"pfc":21.02,"pac":20.63,"shc":-0.39,"bm":56.6,"pk":41.8,"c24":7.1,"clim":9.71,"cdyn":9.79},{"d":"2026-11-18","ym":"2026-11","k":17.58,"pf":14.62,"pa":13.25,"sh":-1.38,"pfc":14.62,"pac":13.25,"shc":-1.38,"bm":59.7,"pk":9.0,"c24":6.47,"clim":7.31,"cdyn":7.36},{"d":"2026-11-19","ym":"2026-11","k":18.66,"pf":22.48,"pa":22.07,"sh":-0.41,"pfc":22.08,"pac":21.75,"shc":-0.32,"bm":60.5,"pk":13.8,"c24":6.87,"clim":9.65,"cdyn":9.77},{"d":"2026-11-20","ym":"2026-11","k":19.32,"pf":21.45,"pa":21.11,"sh":-0.34,"pfc":21.41,"pac":21.06,"shc":-0.35,"bm":54.8,"pk":11.8,"c24":7.11,"clim":9.83,"cdyn":9.9},{"d":"2026-11-21","ym":"2026-11","k":20.53,"pf":18.79,"pa":17.91,"sh":-0.87,"pfc":18.79,"pac":17.91,"shc":-0.87,"bm":62.7,"pk":8.5,"c24":7.56,"clim":9.68,"cdyn":9.74},{"d":"2026-11-22","ym":"2026-11","k":30.19,"pf":20.41,"pa":19.93,"sh":-0.48,"pfc":20.41,"pac":19.93,"shc":-0.48,"bm":53.5,"pk":5.0,"c24":11.11,"clim":14.95,"cdyn":15.04},{"d":"2026-11-23","ym":"2026-11","k":18.11,"pf":24.04,"pa":23.62,"sh":-0.42,"pfc":22.44,"pac":22.05,"shc":-0.39,"bm":52.3,"pk":19.0,"c24":6.66,"clim":9.42,"cdyn":9.82},{"d":"2026-11-24","ym":"2026-11","k":22.35,"pf":25.42,"pa":24.82,"sh":-0.59,"pfc":23.12,"pac":22.99,"shc":-0.13,"bm":50.1,"pk":9.1,"c24":8.22,"clim":11.88,"cdyn":12.43},{"d":"2026-11-25","ym":"2026-11","k":26.13,"pf":24.63,"pa":25.1,"sh":0.47,"pfc":23.26,"pac":23.72,"shc":0.45,"bm":39.7,"pk":9.1,"c24":9.61,"clim":14.11,"cdyn":14.62},{"d":"2026-11-26","ym":"2026-11","k":23.7,"pf":29.18,"pa":27.59,"sh":-1.58,"pfc":23.7,"pac":23.18,"shc":-0.52,"bm":63.5,"pk":19.6,"c24":8.72,"clim":12.65,"cdyn":13.97},{"d":"2026-11-27","ym":"2026-11","k":17.94,"pf":30.18,"pa":29.8,"sh":-0.38,"pfc":24.4,"pac":24.33,"shc":-0.07,"bm":54.4,"pk":18.4,"c24":6.6,"clim":9.82,"cdyn":11.04},{"d":"2026-11-28","ym":"2026-11","k":27.02,"pf":19.18,"pa":18.99,"sh":-0.19,"pfc":19.18,"pac":18.99,"shc":-0.19,"bm":55.9,"pk":7.7,"c24":9.94,"clim":13.08,"cdyn":13.16},{"d":"2026-11-29","ym":"2026-11","k":41.16,"pf":19.0,"pa":17.5,"sh":-1.5,"pfc":19.0,"pac":17.5,"shc":-1.5,"bm":64.5,"pk":6.2,"c24":15.15,"clim":19.19,"cdyn":19.31},{"d":"2026-11-30","ym":"2026-11","k":23.86,"pf":25.23,"pa":24.78,"sh":-0.45,"pfc":22.81,"pac":22.43,"shc":-0.38,"bm":51.2,"pk":13.9,"c24":8.78,"clim":12.53,"cdyn":13.27},{"d":"2026-12-01","ym":"2026-12","k":18.24,"pf":21.76,"pa":21.88,"sh":0.12,"pfc":21.52,"pac":21.64,"shc":0.12,"bm":44.7,"pk":18.9,"c24":6.71,"clim":9.4,"cdyn":9.51},{"d":"2026-12-02","ym":"2026-12","k":23.55,"pf":23.78,"pa":23.04,"sh":-0.74,"pfc":22.29,"pac":21.86,"shc":-0.43,"bm":57.3,"pk":16.7,"c24":8.67,"clim":12.2,"cdyn":12.6},{"d":"2026-12-03","ym":"2026-12","k":17.19,"pf":55.8,"pa":57.51,"sh":1.7,"pfc":24.61,"pac":24.62,"shc":0.0,"bm":47.4,"pk":21.1,"c24":6.32,"clim":9.47,"cdyn":16.25},{"d":"2026-12-04","ym":"2026-12","k":21.75,"pf":49.1,"pa":50.18,"sh":1.08,"pfc":25.0,"pac":25.0,"shc":0.0,"bm":47.9,"pk":17.3,"c24":8.0,"clim":12.08,"cdyn":18.66},{"d":"2026-12-06","ym":"2026-12","k":30.94,"pf":25.93,"pa":25.05,"sh":-0.88,"pfc":23.96,"pac":23.84,"shc":-0.13,"bm":60.8,"pk":13.5,"c24":11.39,"clim":16.76,"cdyn":17.3},{"d":"2026-12-07","ym":"2026-12","k":21.05,"pf":35.26,"pa":35.98,"sh":0.72,"pfc":24.37,"pac":24.46,"shc":0.09,"bm":51.9,"pk":14.2,"c24":7.75,"clim":11.56,"cdyn":14.51},{"d":"2026-12-08","ym":"2026-12","k":16.08,"pf":26.27,"pa":26.72,"sh":0.45,"pfc":22.5,"pac":22.54,"shc":0.04,"bm":47.3,"pk":27.9,"c24":5.92,"clim":8.46,"cdyn":9.31},{"d":"2026-12-09","ym":"2026-12","k":21.45,"pf":19.58,"pa":19.46,"sh":-0.12,"pfc":19.58,"pac":19.46,"shc":-0.12,"bm":55.2,"pk":19.4,"c24":7.89,"clim":10.5,"cdyn":10.56}],"imsysMonths":[{"ym":"2026-08","n":24,"slots":2304,"k":232.76,"pf":12.74,"pa":11.72,"sh":-1.02,"pfc":12.67,"pac":11.69,"shc":-0.99,"bm":54.4,"pk":19.4,"c24":85.66,"clim":92.43,"cdyn":93.22,"g24":97.41,"glim":105.83,"gdyn":105.05},{"ym":"2026-09","n":27,"slots":2592,"k":243.71,"pf":15.46,"pa":13.05,"sh":-2.41,"pfc":14.98,"pac":12.54,"shc":-2.44,"bm":61.9,"pk":18.5,"c24":89.69,"clim":99.26,"cdyn":101.45,"g24":102.9,"glim":114.34,"gdyn":114.76},{"ym":"2026-10","n":31,"slots":2976,"k":353.73,"pf":16.61,"pa":15.69,"sh":-0.93,"pfc":16.01,"pac":15.16,"shc":-0.86,"bm":58.4,"pk":21.4,"c24":130.17,"clim":155.07,"cdyn":158.36,"g24":145.07,"glim":172.07,"gdyn":173.36},{"ym":"2026-11","n":30,"slots":2880,"k":595.78,"pf":23.31,"pa":22.71,"sh":-0.6,"pfc":21.33,"pac":20.84,"shc":-0.49,"bm":57.2,"pk":14.2,"c24":219.25,"clim":301.48,"cdyn":316.47,"g24":234.15,"glim":318.48,"gdyn":331.47},{"ym":"2026-12","n":8,"slots":768,"k":170.24,"pf":31.55,"pa":31.73,"sh":0.18,"pfc":23.03,"pac":22.96,"shc":-0.07,"bm":52.5,"pk":18.0,"c24":62.65,"clim":90.43,"cdyn":108.7,"g24":66.56,"glim":94.9,"gdyn":112.65}],"imsysTotals":{"all":{"n":120,"slots":11520,"min_d":"2026-08-08","max_d":"2026-12-09","k":1596.23,"pf":19.97,"pa":19.04,"sh":-0.93,"sh_pct":-4.7,"pfc":18.1,"pac":17.21,"shc":-0.89,"bm":57.3,"pk":17.6,"c24":587.41,"clim":738.66,"cdyn":778.21,"g24":646.19,"glim":805.73,"gdyn":837.39,"shift_save_uncap_eur":17.64,"shift_save_cap_eur":16.99,"cap_save_eur":34.76},"summer":{"n":51,"slots":4896,"min_d":"2026-08-08","max_d":"2026-09-30","k":476.48,"pf":14.13,"pa":12.4,"sh":-1.73,"sh_pct":-12.2,"pfc":13.85,"pac":12.13,"shc":-1.73,"bm":58.2,"pk":18.9,"c24":175.34,"clim":191.69,"cdyn":194.68,"g24":200.33,"glim":220.19,"gdyn":219.83,"shift_save_uncap_eur":9.81,"shift_save_cap_eur":9.8,"cap_save_eur":1.56},"winter":{"n":69,"slots":6624,"min_d":"2026-10-01","max_d":"2026-12-09","k":1119.75,"pf":22.45,"pa":21.86,"sh":-0.59,"sh_pct":-2.6,"pfc":19.91,"pac":19.37,"shc":-0.54,"bm":56.9,"pk":17.0,"c24":412.07,"clim":546.98,"cdyn":583.54,"g24":445.87,"glim":585.54,"gdyn":617.56,"shift_save_uncap_eur":7.83,"shift_save_cap_eur":7.19,"cap_save_eur":33.2},"epexSlots":12768}};
+
+    const TOT = DATA.imsysTotals.all;
+    const SUM = DATA.imsysTotals.summer;
+    const WIN = DATA.imsysTotals.winter;
+
+    // Baseline market parameters calibrated to official 5,925 kWh/yr meter + 2026/2025 EPEX
+    const YEAR_BASE = {
+      "2026": { hpFlatU: 13.80, hpFlatC: 13.21, hpSpreadU: 2.48, hpSpreadC: 2.14, hhFlatU: 14.03, hhFlatC: 13.30, spikeTail: 0.73, winterUncapPenalty: 2.80 },
+      "2025": { hpFlatU: 10.26, hpFlatC: 10.17, hpSpreadU: 1.89, hpSpreadC: 1.84, hhFlatU: 9.28,  hhFlatC: 9.20,  spikeTail: 0.08, winterUncapPenalty: 0.65 }
+    };
+
+    const fmtSigned = (v, dec=2) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(dec)}`;
+    const fmtEurDiff = (v) => `${v >= 0 ? '+' : '−'}€${Math.abs(v).toFixed(2)}`;
+
+    // =========================================================================
+    // FULL BILINGUAL DICTIONARY (EN / 中文)
+    // =========================================================================
+    const I18N = {
+      en: {
+        months: ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+        ymLabel: (ym) => {
+          const [y, m] = ym.split("-");
+          const names = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+          return `${names[Number(m)-1]} ${y}`;
+        },
+        eyebrow: "Bosch Compress 7400i AW · BREAST Telemetry · iMSys Smart Meter · Northern Germany (DE-LU)",
+        title: "Real Load Shifting & Vattenfall 7-Tariff Interactive Model",
+        sub: `Official smart meter 15-min SQLite dataset (${TOT.n} real days · ${TOT.slots.toLocaleString("en-US")} intervals · ${TOT.k.toFixed(1)} kWh · ${TOT.min_d} to ${TOT.max_d}) · 337 Bosch eMon days · 3,391 BREAST snapshots`,
+        pillMeter: `iMSys DB: ${TOT.n}d (${TOT.k.toFixed(0)} kWh) · TTM 5,925 kWh`,
+        tabs: {
+          tariffs: "1. Vattenfall 7-Tariff Simulator",
+          imsys: `2. Exact iMSys Billing (${TOT.n}d)`,
+          shift: "3. Diurnal Shift & 40-Day Log",
+          dec3: "4. Dec 3 Forensics & Leaks",
+          season: "5. Winter Spread Paradox"
+        },
+        kpis: [
+          { lbl: `Exact iMSys Whole-House Shift (${TOT.n}d)`, val: `${fmtSigned(TOT.sh)} ct/kWh`, sub: `${TOT.sh_pct}% vs Flat · &lt;Med ${TOT.bm}% · Peak 16–21h ${TOT.pk}%`, tone: "success" },
+          { lbl: `Exact ${TOT.n}-Day Bill (${TOT.k.toFixed(0)} kWh)`, val: fmtEurDiff(TOT.glim - TOT.g24), sub: `Limit €${TOT.glim.toFixed(2)} vs 24 Std €${TOT.g24.toFixed(2)} (Won ${DATA.imsysMonths.length}/${DATA.imsysMonths.length} mo)`, tone: "error" },
+          { lbl: "Wall-Plug iMSys vs Bosch eMon", val: "1.01× Match", sub: "171.3 kWh iMSys OLS vs 169.0 kWh eMon (HP −1.95 ct)", tone: "neutral" },
+          { lbl: "Best Portal Plan (5,925 kWh/yr)", val: "ÖkoStrom24 Std", sub: "Saves €272–289/yr (2026) · €15–34/yr (2025)", tone: "primary" }
+        ],
+        simTitle: "Interactive Vattenfall Hamburg (DE-LU) 7-Tariff & Sensitivity Simulator",
+        simSub: "Adjust every load, shifting, market, tax, and tariff lever below to test break-even conditions against your real smart meter profile.",
+        presets: {
+          actual26: "Real 2026 (5,925 kWh)",
+          actual25: "Calm 2025 (5,925 kWh)",
+          ev25: "2025 + 2,500 kWh EV",
+          portal4156: "Portal 4,156 kWh",
+          reset: "Reset Defaults"
+        },
+        selYearLbl: "EPEX Market Reference Year",
+        selYearOpts: { "2026": "2026 Real Volatile (~13.5 ct net)", "2025": "2025 Calm Reference (~9.05 ct net)" },
+        selHorLbl: "Cost Horizon / Bonus Mode",
+        selHorOpts: {
+          ann: "Annualized (Over Min. Term)",
+          yr1: "Year 1 Only (Incl. Full Bonus)",
+          yr2: "Year 2+ Recurring (No Bonus)",
+          tot24: "24-Month Cumulative Total (€)"
+        },
+        uebLbl: "Übergangspreis Uncapped Risk (Footnote 8)",
+        uebUnit: (m) => m === 0 ? "0 mo (iMSys active)" : `${m} mo uncapped`,
+        taxCutLbl: "2027 Stromsteuer Cut (−2.05 ct net / −2.44 ct gross)",
+        advToggle: (open) => open ? "Hide Tariff & Tax Sliders ▲" : "Show Tariff & Tax Sliders (Rate, Cap, VAT) ▼",
+        grpLoad: "Load & Flexible Assets",
+        grpShift: "Shifting, Household & Market Stress-Test",
+        sl: {
+          kwh: "Total Meter Consumption",
+          hpkwh: "Active Heat Pump (Bosch eMon)",
+          evkwh: "Extra Shiftable Load (EV / Battery)",
+          evdisc: "Extra Load Off-Peak Discount (net)",
+          eff: "BREAST HP Contig-10h Capture Eff.",
+          hhanti: "Non-HP Household Anti-Shift (measured +0.94)",
+          epexdelta: "Wholesale EPEX Market Shift (net)",
+          copbonus: "Fixed-Tariff Warm-Afternoon COP Bonus",
+          fixrate: "ÖkoStrom24 Standard Work Rate (gross)",
+          dynbase: "Dynamik Limit Base Price (gross)",
+          capnet: "Dynamik Limit Spot Cap (net, Footnote 8)",
+          vat: "VAT Rate (Umsatzsteuer)"
+        },
+        chartRankTitle: "Ranked Cost Comparison Across All 7 Portal Plans",
+        chartScaleTitle: "Consumption Scaling Curve (2,500 – 12,000 kWh/yr) · Live Marker",
+        tariffHeaders: ["Vattenfall Portal Tariff", "Lock-In", "Work / Base (gross)", "Yr-1 Bonus", "Total Cost", "Eff. ct/kWh", "vs. 24 Std"],
+        baseline: "Baseline",
+        winner: "Winner",
+        meterSpot: "Meter Spot",
+        capped: "capped",
+        breakEvenSpot: "Break-even Spot",
+        copSaveNote: "Fixed COP bonus saves",
+        limVsStd: "Dynamik Limit vs 24 Std",
+        // Tab 2 iMSys (120d)
+        imTitle: `Official Smart Meter 15-Min Billing Overlay (${TOT.n} Real Days · ${TOT.slots.toLocaleString("en-US")} Intervals · ${TOT.k.toFixed(1)} kWh)`,
+        imSub: `Exact Vattenfall Footnote 7 & 8 billing math from SQLite (${TOT.min_d} – ${TOT.max_d}). Excludes synthetic Ersatzwerte (Aug 2–6, Aug 7 AM cutoff, Sep 19–21).`,
+        imMetrics: { shift: "Shift (ct)", kwh: "Load (kWh)", gap: "Bill Gap (€)" },
+        imAllBtn: `All (${TOT.n}d)`,
+        lblCapIm: "Apply 25 ct Limit Cap",
+        imHint: "Hover or tap any day bar above to inspect exact official iMSys kWh, Flat vs. Actual EPEX Spot, Peak 16–21h share, and exact daily € bills.",
+        imBillTitle: `Complete ${DATA.imsysMonths.length}-Month Official Euro Proof (Zero Modeling, Incl. Base Fee)`,
+        imBillHead: ["Month", "Days", "kWh", "Shift", "24 Standard", "Dynamik Limit", "Dynamik Uncap"],
+        imTotalLbl: `TOTAL (${TOT.n}d)`,
+        imBillNote: `Across all ${TOT.n} real days (${TOT.k.toFixed(2)} kWh), whole-house shifting saved €${TOT.shift_save_cap_eur.toFixed(2)} vs. flat 24h under Limit (€${TOT.shift_save_uncap_eur.toFixed(2)} uncapped), while the 25 ct cap saved €${TOT.cap_save_eur.toFixed(2)}. ÖkoStrom24 Standard beat Dynamik Limit in every single month (${DATA.imsysMonths.length}/${DATA.imsysMonths.length}), even in sunny August & September! First real Messwert started 2026-08-07 12:30.`,
+        imDecompTitle: "Seasonal Whole-House & HP vs. Non-HP Decomposition",
+        imDecomp: [
+          { t: `Summer Solar DHW (Aug–Sep · ${SUM.n}d · ${SUM.k.toFixed(1)} kWh)`, s: `&lt;Med ${SUM.bm}% · Peak 16–21h ${SUM.pk}% · Midday DHW hits solar trough`, v: `${fmtSigned(SUM.sh)} ct`, c: "success" },
+          { t: `Autumn / Winter Heating (Oct–Dec · ${WIN.n}d · ${WIN.k.toFixed(1)} kWh)`, s: `&lt;Med ${WIN.bm}% · Peak 16–21h ${WIN.pk}% · Night HP vs evening household`, v: `${fmtSigned(WIN.sh)} ct`, c: "success" },
+          { t: "Wall-Plug Heat Pump (17d OLS · 171.3 kWh)", s: "Matches Bosch eMon 169.0 kWh (1.01×) · Active shifting works", v: "−1.95 ct", c: "success" },
+          { t: "Residual Non-HP Household (17d · 197.9 kWh)", s: "46.9% &lt; median · 20.0% in 16–21h evening peak dilutes HP shift", v: "+0.94 ct", c: "error" }
+        ],
+        // Tab 3 Shift
+        diuTitle: `24-Hour Load Profile vs. EPEX Spot Price (BREAST HP 40d & Official iMSys ${TOT.n}d)`,
+        diuSub: "Hourly share of electricity (%) overlaid with matching period mean EPEX Spot DE-LU net price (ct/kWh). Compare BREAST heat pump vs. real whole-house iMSys.",
+        diuBtns: {
+          all_pct: "HP All 40d (70.5%)",
+          bal_pct: "HP Balanced 17°C",
+          bud_pct: "HP Budget 20°C",
+          im_all_pct: `iMSys All ${TOT.n}d`,
+          im_sum_pct: `iMSys Aug–Sep (${SUM.n}d)`,
+          im_win_pct: `iMSys Oct–Dec (${WIN.n}d)`
+        },
+        diuPeakLbl: "Evening Peak",
+        diuFlatLbl: "Flat 24h (4.17%/h)",
+        diuNotes: [
+          "<strong>Night Trough (01–06h):</strong> BREAST packs <strong>34.6%</strong> (Balanced: <strong>38.9%</strong>) of HP kWh into the cheapest 5 hours (flat = 20.8%).",
+          `<strong>Summer Solar vs. Winter Night:</strong> Switch between <em>iMSys Aug–Sep (${SUM.n}d)</em> and <em>Oct–Dec (${WIN.n}d)</em> to see midday solar DHW shifting (${fmtSigned(SUM.sh)} ct) vs. winter night heating (${fmtSigned(WIN.sh)} ct).`,
+          "<strong>Physics Match:</strong> Calibrated 15-min power model sums to <strong>277.0 kWh</strong> vs Bosch eMon <strong>273.0 kWh</strong> (1.5%), and iMSys OLS matches <strong>1.01×</strong>."
+        ],
+        d40Title: "Daily Realized Heat Pump Shift Across All 40 Days (ct/kWh net vs. Flat 24h)",
+        d40Sub: "Green bars below 0 = cheaper than flat 24h; red bars above 0 = pricier. Hover any bar for daily telemetry.",
+        lblCap40: "Apply 25 ct Cap",
+        d40Hint: "Hover or tap a day bar above to inspect outdoor temp, metered kWh, EPEX flat vs. actual, schedule adherence, and frost-protection share.",
+        // Tab 4 Dec 3
+        dec3Title: "Dec 3, 2026 Dunkelflaute Forensics (Peak 99.42 ct/kWh net)",
+        dec3Sub: "BREAST scheduled 00:00–10:00 (22°C), then eco = 20.0°C (raised from 17°C on Nov 29). Mild +6.5°C outdoor (0% frost).",
+        dec3Badge: "HP Shift: −10.28 ct · Whole House iMSys: +1.70 ct",
+        dec3WinLbl: "Scheduled Window (00:00–10:00)",
+        dec3LeakLbl: "Setback eco=20°C Leak (35% of HP kWh)",
+        dec3CapLbl: "Limit Cap: 25 ct net",
+        dec3Findings: [
+          { t: "Finding 1: The Nov 29 eco=20°C Setback Leak", c: "warning", b: "Even at +6.5°C outdoor (zero frost override), raising <code>HC1 eco</code> from 17°C to 20°C woke the compressor at 13–14h, 16–18h, and 20–21h during <strong>71–94 ct/kWh</strong> peaks. <strong>35.0%</strong> of Dec 3 HP energy leaked outside the cheap window, while non-HP household demand (+9.97 ct) pushed the whole-house bill to <strong>57.51 ct/kWh</strong> (+1.70 ct above flat)." },
+          { t: "Finding 2: Why Raw Hourly Bosch eMon Has Rollover Lag", c: "primary", b: "Yellow diamonds show raw Bosch <code>emon</code> 1.0 kWh integer ticks. At ~0.4 kW cruising power, ticks register <strong>1–2 hours late</strong> — landing at 08:00 (80.4 ct) and 18:00 (91.3 ct), flipping Dec 3's true <strong>−10.28 ct</strong> HP shift into an apparent <strong>+3.74 ct</strong> artifact in raw hourly <code>emon</code>." }
+        ],
+        regTitle: "Heat Pump Operating Regime Breakdown (Oct 25 – Dec 3, 2026)",
+        regHead: ["Regime", "Days", "Avg Tout", "kWh", "Flat 24h", "Actual", "Shift", "Cap Shift", "&lt;Med %", "Pk 16–21h", "In-Sched"],
+        regNames: [
+          "All 40 Days (Metered Comp+Eht)", "Incl. 45W Parasitic (Total HP)", "Pre-Ledger (Oct 25 – Nov 15)",
+          "Balanced Ledger, eco=17°C (Nov 16–29)", "Budget Ledger, eco=20°C (Nov 30–Dec 3)",
+          "Mild Days (Tout ≥ 5°C, No Frost)", "Frost Days (Tout &lt; 5°C, Frost Active)"
+        ],
+        // Tab 5 Season
+        seaTitle: "The Winter Spread Paradox: Monthly Load vs. Available EPEX Intraday Spread",
+        seaSub: "Bars = official iMSys whole-house kWh & Bosch eMon HP kWh (TTM 5,925 / 2,064 kWh). Lines = max contiguous 10h spread (Flat 24h − Best 10h).",
+        seaLegIm: "Official iMSys Total kWh",
+        seaLegHp: "Bosch eMon HP kWh",
+        seaLeg26: "2026 10h Spread (ct)",
+        seaLeg25: "2025 10h Spread (ct)",
+        seaCards: [
+          { t: "Jan + Feb = 44% of Annual HP Load", b: "<strong>906 kWh</strong> of HP load (and <strong>1,780 kWh</strong> total meter) ran in Jan–Feb with no midday solar trough: max 10h spread was only <strong>0.93–1.20 ct/kWh</strong>." },
+          { t: "Apr – Sep = 5+ ct Spreads, Small Load", b: "Solar troughs create <strong>4.9–5.6 ct/kWh</strong> spreads in Apr–Sep — when HP uses just <strong>43–83 kWh/mo</strong> (DHW only) and total meter is ~300 kWh/mo." },
+          { t: "65% Non-HP Load Dilutes Shifting", b: "On your real <strong>5,925 kWh/yr</strong> meter, active HP is <strong>34.8%</strong>. Even in calm 2025, non-HP evening peaks push net meter spot above the 8.89 ct break-even." }
+        ],
+        seaTblTitle: "Complete 12-Month Official iMSys, Bosch eMon & EPEX Table",
+        seaHead: ["Month", "iMSys Total", "HP Active", "HP Share", "Heat Out", "Real COP", "26 EPEX", "26 Spread", "25 EPEX", "25 Spread"]
+      },
+      zh: {
+        months: ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],
+        ymLabel: (ym) => {
+          const [y, m] = ym.split("-");
+          return `${y}年${Number(m)}月`;
+        },
+        eyebrow: "博世 Compress 7400i AW · BREAST 遥测 · 智能电表实测 · 德国北部 (DE-LU)",
+        title: "实际负荷转移率与 Vattenfall 7 套电价方案交互模拟器",
+        sub: `官方智能电表 15 分钟 SQLite 全量实测库（${TOT.n} 天真实读数 · ${TOT.slots.toLocaleString("en-US")} 个时段 · ${TOT.k.toFixed(1)} kWh · ${TOT.min_d} 至 ${TOT.max_d}）· 337 天博世 eMon · 3,391 条 BREAST 遥测`,
+        pillMeter: `实测库: ${TOT.n}天 (${TOT.k.toFixed(0)} kWh) · 年计 5,925 kWh`,
+        tabs: {
+          tariffs: "1. Vattenfall 7方案模拟器",
+          imsys: `2. 智能电表15分钟实测(${TOT.n}天)`,
+          shift: "3. 24小时负荷转移与40天记录",
+          dec3: "4. 12月3日极价复盘与漏电诊断",
+          season: "5. 冬季价差悖论(全年)"
+        },
+        kpis: [
+          { lbl: `智能电表全屋实测移峰 (${TOT.n}天)`, val: `${fmtSigned(TOT.sh)} 欧分/度`, sub: `较平摊 ${TOT.sh_pct}% · 低价半区 ${TOT.bm}% · 晚峰 ${TOT.pk}%`, tone: "success" },
+          { lbl: `${TOT.n}天实测账单 (${TOT.k.toFixed(0)} kWh)`, val: fmtEurDiff(TOT.glim - TOT.g24), sub: `动态封顶 €${TOT.glim.toFixed(2)} vs 24月固定 €${TOT.g24.toFixed(2)} (${DATA.imsysMonths.length}/${DATA.imsysMonths.length}月全胜)`, tone: "error" },
+          { lbl: "智能电表与博世 eMon 交叉验证", val: "1.01× 吻合", sub: "电表回归 171.3 kWh vs 博世 eMon 169.0 kWh (热泵 −1.95 欧分)", tone: "neutral" },
+          { lbl: "实测最优方案 (5,925 kWh/年)", val: "ÖkoStrom24 Std", sub: "2026行情省 €272–289/年 · 2025行情省 €15–34/年", tone: "primary" }
+        ],
+        simTitle: "Vattenfall 汉堡 (DE-LU) 全7套方案与敏感度交互模拟器",
+        simSub: "自由拖动下方用电量、热泵占比、电动车/储能、移峰效率、现货行情、税率与电价滑块，实时测算盈亏平衡点。",
+        presets: {
+          actual26: "2026实测 (5,925度)",
+          actual25: "2025平稳行情 (5,925度)",
+          ev25: "2025 + 2,500度电车",
+          portal4156: "官网默认 4,156度",
+          reset: "恢复默认实测"
+        },
+        selYearLbl: "EPEX 现货市场基准年份",
+        selYearOpts: { "2026": "2026 实际高波动行情 (~13.5 欧分净价)", "2025": "2025 平稳参考行情 (~9.05 欧分净价)" },
+        selHorLbl: "测算周期 / 返现奖金口径",
+        selHorOpts: {
+          ann: "最短合约期年化均摊 (€/年)",
+          yr1: "仅看第1年 (含首年返现奖金)",
+          yr2: "第2年及以后续约成本 (无奖金)",
+          tot24: "24个月累计总支出 (€)"
+        },
+        uebLbl: "过渡期无封顶风险月数 (脚注8)",
+        uebUnit: (m) => m === 0 ? "0个月 (iMSys已就绪)" : `${m}个月无封顶均价`,
+        taxCutLbl: "2027 电力税下调模拟 (−2.05 欧分净价 / −2.44 欧分含税)",
+        advToggle: (open) => open ? "收起电价与税率高级滑块 ▲" : "展开电价、封顶与增值税滑块 ▼",
+        grpLoad: "用电结构与可调度负荷滑块",
+        grpShift: "移峰效率、家庭习惯与市场压力测试",
+        sl: {
+          kwh: "家庭总年用电量 (智能电表)",
+          hpkwh: "热泵主动耗电量 (博世 eMon)",
+          evkwh: "新增可转移负荷 (如电车 / 家储)",
+          evdisc: "新增负荷低谷折价 (净价欧分)",
+          eff: "BREAST 热泵连续10小时移峰捕获率",
+          hhanti: "非热泵家庭用电反移峰偏差 (实测 +0.94)",
+          epexdelta: "EPEX 批发现货整体涨跌模拟 (净价)",
+          copbonus: "固定电价白天气温COP提升省电率",
+          fixrate: "ÖkoStrom24 Standard 单价 (含税)",
+          dynbase: "Dynamik Limit 固定附加费 (含税)",
+          capnet: "Dynamik Limit 现货封顶价 (净价/脚注8)",
+          vat: "增值税率 (MwSt)"
+        },
+        chartRankTitle: "Vattenfall 全7套方案费用排序对比",
+        chartScaleTitle: "不同年用电量费用曲线 (2,500 – 12,000 kWh/年) · 当前位置标记",
+        tariffHeaders: ["Vattenfall 官网电价方案", "锁定期", "度电价 / 月租 (含税)", "首年奖金", "周期费用", "综合单价", "对比 24 Std"],
+        baseline: "基准方案",
+        winner: "最优方案",
+        meterSpot: "全屋加权现货价",
+        capped: "封顶后",
+        breakEvenSpot: "动态封顶盈亏平衡现货价",
+        copSaveNote: "固定电价午后高COP额外省电",
+        limVsStd: "动态封顶 vs 24个月标准固定",
+        // Tab 2 iMSys (120d)
+        imTitle: `官方智能电表 15 分钟账单级实测叠加 (${TOT.n}天真实读数 · ${TOT.slots.toLocaleString("en-US")} 个时段 · ${TOT.k.toFixed(1)} kWh)`,
+        imSub: `直接读取 SQLite 实测库 (${TOT.min_d} – ${TOT.max_d})，按 Vattenfall 脚注 7/8 结算。已剔除门户估算替代值 Ersatzwerte（8月2–6日、8月7日上午及9月19–21日）。`,
+        imMetrics: { shift: "移峰价差(欧分)", kwh: "日用电(kWh)", gap: "日账单差(€)" },
+        imAllBtn: `全部 (${TOT.n}天)`,
+        lblCapIm: "启用 25 欧分现货封顶",
+        imHint: "悬停或点击上方任意日期柱条，查看该日智能电表精确用电量、平摊价 vs 实际加权结算价、晚高峰占比及当日各方案精确账单。",
+        imBillTitle: `连续 ${DATA.imsysMonths.length} 个月零近似实测账单铁证（含分摊月租）`,
+        imBillHead: ["月份", "实测天", "总电量", "全屋移峰", "24月标准固定", "动态封顶 Limit", "动态无封顶"],
+        imTotalLbl: `总计 (${TOT.n}天)`,
+        imBillNote: `在全部 ${TOT.n} 天实测 (${TOT.k.toFixed(2)} kWh) 中，全屋移峰在 Limit 方案下相对24小时平摊省 €${TOT.shift_save_cap_eur.toFixed(2)}（无封顶省 €${TOT.shift_save_uncap_eur.toFixed(2)}），25 欧分封顶本身额外省 €${TOT.cap_save_eur.toFixed(2)}。但 ÖkoStrom24 Standard 在全部 ${DATA.imsysMonths.length}/${DATA.imsysMonths.length} 个月均完胜动态封顶——即便在光照充足的 8、9 月也不例外！首条真实 Messwert 始于 2026-08-07 12:30。`,
+        imDecompTitle: "季节对比与热泵 vs 非热泵日常用电拆解",
+        imDecomp: [
+          { t: `夏季光伏热水期 (8–9月 · ${SUM.n}天 · ${SUM.k.toFixed(1)} kWh)`, s: `低价半区 ${SUM.bm}% · 晚峰 ${SUM.pk}% · 午间热水精准命中光伏低谷`, v: `${fmtSigned(SUM.sh)} 欧分`, c: "success" },
+          { t: `秋冬季采暖期 (10–12月 · ${WIN.n}天 · ${WIN.k.toFixed(1)} kWh)`, s: `低价半区 ${WIN.bm}% · 晚峰 ${WIN.pk}% · 夜间热泵对抗晚间日常用电`, v: `${fmtSigned(WIN.sh)} 欧分`, c: "success" },
+          { t: "热泵真实电表功耗 (17天回归 · 171.3 kWh)", s: "与博世 eMon 169.0 kWh 高度吻合 (1.01×) · 主动移峰有效", v: "−1.95 欧分", c: "success" },
+          { t: "非热泵日常用电 (17天 · 197.9 kWh)", s: "仅46.9%在低价半区 · 20.0%集中在16–21点晚高峰稀释热泵红利", v: "+0.94 欧分", c: "error" }
+        ],
+        // Tab 3 Shift
+        diuTitle: `24 小时负荷分布 vs EPEX 现货电价曲线 (热泵40天 & 智能电表全量${TOT.n}天)`,
+        diuSub: "各小时用电占比 (%) 与对应时段 EPEX DE-LU 平均净价 (欧分/度) 叠加。可自由切换对比热泵策略与夏季/冬季全屋智能电表。",
+        diuBtns: {
+          all_pct: "热泵全部40天 (70.5%)",
+          bal_pct: "热泵均衡 17°C",
+          bud_pct: "热泵预算 20°C",
+          im_all_pct: `全屋电表全部${TOT.n}天`,
+          im_sum_pct: `全屋8–9月(${SUM.n}天)`,
+          im_win_pct: `全屋10–12月(${WIN.n}天)`
+        },
+        diuPeakLbl: "晚间高价高峰",
+        diuFlatLbl: "24小时平均线 (4.17%/h)",
+        diuNotes: [
+          "<strong>凌晨低谷 (01–06点):</strong> BREAST 将热泵 <strong>34.6%</strong>（均衡模式 <strong>38.9%</strong>）的电量集中到最便宜的5小时（均匀分布仅20.8%）。",
+          `<strong>夏日光伏 vs 冬季夜间:</strong> 切换 <em>全屋8–9月(${SUM.n}天)</em> 与 <em>全屋10–12月(${WIN.n}天)</em>，可直观看到午间光伏热水移峰 (${fmtSigned(SUM.sh)} 欧分) 与冬季夜间采暖 (${fmtSigned(WIN.sh)} 欧分) 的差异。`,
+          "<strong>物理模型精度:</strong> BREAST 15分钟功率模型累计 <strong>277.0 kWh</strong>，与博世 eMon <strong>273.0 kWh</strong> 误差仅 1.5%，且电表验证 <strong>1.01×</strong>。"
+        ],
+        d40Title: "40 天每日热泵实际移峰价差 (净价欧分/度 vs 24小时平摊)",
+        d40Sub: "绿色向下 = 低于当日均价（移峰成功）；红色向上 = 高于当日均价。悬停查看每日详情。",
+        lblCap40: "启用 25 欧分封顶",
+        d40Hint: "悬停或点击上方柱条，查看当日室外气温、热泵电量、平摊价 vs 实际价、计划窗口遵循率及防冻触发比例。",
+        // Tab 4 Dec 3
+        dec3Title: "2026年12月3日 Dunkelflaute 极价日复盘 (15分钟峰值 99.42 欧分净价)",
+        dec3Sub: "BREAST 计划窗口 00:00–10:00 (22°C)，随后 eco = 20.0°C（11月29日由17°C上调）。当日室外 +6.5°C（0%防冻）。",
+        dec3Badge: "热泵移峰: −10.28 欧分 · 全屋电表: +1.70 欧分",
+        dec3WinLbl: "计划低价窗口 (00:00–10:00)",
+        dec3LeakLbl: "eco=20°C 退温维持漏电区 (占热泵35%)",
+        dec3CapLbl: "封顶线: 25 欧分净价",
+        dec3Findings: [
+          { t: "发现一：11月29日将 eco 从 17°C 调高至 20°C 导致高峰漏电", c: "warning", b: "尽管12月3日室外高达 +6.5°C（无防冻强制运行），<code>HC1 eco=20°C</code> 仍导致压缩机在 13–14点、16–18点及20–21点的 <strong>71–94 欧分</strong>天价时段反复启停。当天 <strong>35.0%</strong> 的热泵电量漏出低价窗口；再叠加非热泵家庭用电 (+9.97 欧分)，全屋结算均价高达 <strong>57.51 欧分</strong>（比全天平摊还贵 +1.70 欧分）。" },
+          { t: "发现二：为什么直接用博世 eMon 小时数据会低估移峰效果？", c: "primary", b: "图中黄色菱形为博世 <code>emon</code> 原始整度跳字 (每满 1.0 kWh 记一次)。热泵低频巡航约 0.4 kW 时，每累计 1 度电会<strong>延迟 1–2 小时</strong>才记账，恰好落在 08:00 (80.4欧分) 和 18:00 (91.3欧分) 爬坡尖峰，使真实 <strong>−10.28 欧分</strong>的移峰在原始小时数据中失真为 <strong>+3.74 欧分</strong>。" }
+        ],
+        regTitle: "不同运行模式与工况下的热泵移峰汇总 (10月25日 – 12月3日)",
+        regHead: ["运行工况", "天数", "均温", "电量", "24h均价", "实际价", "移峰差", "封顶移峰", "低价半区", "16-21峰", "窗口内%"],
+        regNames: [
+          "全部 40 天 (压缩机+电辅热)", "含 45W 持续待机/水泵 (热泵总计)", "账本启用前 (10月25日–11月15日)",
+          "均衡模式账本 eco=17°C (11月16–29日)", "预算模式账本 eco=20°C (11月30–12月3日)",
+          "温和日 (室外 ≥ 5°C，无防冻)", "低温防冻日 (室外 < 5°C，防冻激活)"
+        ],
+        // Tab 5 Season
+        seaTitle: "冬季价差悖论：月度实际耗电量 vs 当月可用 EPEX 日内价差",
+        seaSub: "柱状图 = 官方智能电表总用电 & 博世 eMon 热泵用电（近12月 5,925 / 2,064 kWh）。折线 = 当月连续10小时最大日内价差（全天均价 − 最便宜连续10h）。",
+        seaLegIm: "官方电表总电量 (kWh)",
+        seaLegHp: "博世 eMon 热泵电量",
+        seaLeg26: "2026 10h最大价差(欧分)",
+        seaLeg25: "2025 10h最大价差(欧分)",
+        seaCards: [
+          { t: "1月 + 2月 = 全年 44% 的热泵耗电", b: "仅1–2月热泵就耗电 <strong>906 kWh</strong>（全屋 <strong>1,780 kWh</strong>），此时缺乏午间光伏低谷，全天最大10小时价差仅 <strong>0.93–1.20 欧分/度</strong>！" },
+          { t: "4月 – 9月 = 5+ 欧分大价差，但几乎无采暖负荷", b: "春夏季光伏打造出 <strong>4.9–5.6 欧分</strong>的巨大日内价差，但此时热泵每月仅用 <strong>43–83 kWh</strong>（纯生活热水）。" },
+          { t: "65% 非热泵用电稀释移峰红利", b: "在您真实的 <strong>5,925 kWh/年</strong>总电量中，热泵仅占 <strong>34.8%</strong>。即便在平稳的2025年行情，日常晚高峰也把综合现货价拉到 8.89 欧分盈亏线之上。" }
+        ],
+        seaTblTitle: "近12个月官方智能电表、博世 eMon 与 EPEX 完整月度表",
+        seaHead: ["月份", "电表总计", "热泵主动", "热泵占比", "产热量", "实测COP", "26现货", "26价差", "25现货", "25价差"]
+      }
+    };
+
+    const REGIME_ROWS = [
+      [40, "6.1°C", "317.0", "22.48", "20.73", "−1.75", "−1.10", "66.4%", "6.9%", "75.0%", true],
+      [40, "6.1°C", "360.2", "22.63", "21.09", "−1.54", "−0.97", "64.4%", "8.6%", "71.7%", false],
+      [22, "8.2°C", "136.0", "21.39", "20.06", "−1.33", "−0.90", "65.0%", "8.1%", "—", false],
+      [14, "3.3°C", "149.0", "22.13", "20.32", "−1.81", "−1.26", "67.7%", "5.3%", "76.0%", true],
+      [4,  "4.7°C", "32.0",  "28.73", "25.46", "−3.28", "−1.20", "65.9%", "9.3%", "70.4%", false],
+      [24, "8.4°C", "139.0", "22.70", "21.18", "−1.52", "−0.98", "63.0%", "10.5%", "83.1%", false],
+      [16, "2.8°C", "178.0", "22.31", "20.37", "−1.93", "−1.20", "69.0%", "4.1%", "73.1%", false]
+    ];
+
+    let state = {
+      lang: "en",
+      tab: "tariffs",
+      diurnalKey: "all_pct",
+      imMonth: "all",
+      imMetric: "shift",
+      cap40: false,
+      capIm: false,
+      advOpen: false
+    };
+
+    function T() { return I18N[state.lang]; }
+
+    // =========================================================================
+    // TARIFF COMPUTATION ENGINE
+    // =========================================================================
+    function getSimParams() {
+      const totalKwh = Number(document.getElementById("sl-kwh").value);
+      const hpRaw = Number(document.getElementById("sl-hpkwh").value);
+      const evRaw = Number(document.getElementById("sl-evkwh").value);
+      const hpKwh = Math.min(totalKwh, hpRaw);
+      const evKwh = Math.min(Math.max(0, totalKwh - hpKwh), evRaw);
+      const hhKwh = Math.max(0, totalKwh - hpKwh - evKwh);
+
+      return {
+        yr: document.getElementById("sel-year").value,
+        horizon: document.getElementById("sel-horizon").value,
+        uebMonths: Number(document.getElementById("sl-uebergang").value),
+        taxCut: document.getElementById("chk-taxcut").checked,
+        totalKwh, hpKwh, evKwh, hhKwh,
+        evDisc: Number(document.getElementById("sl-evdisc").value),
+        eff: Number(document.getElementById("sl-eff").value) / 100.0,
+        hhAnti: Number(document.getElementById("sl-hhanti").value),
+        epexDelta: Number(document.getElementById("sl-epexdelta").value),
+        copBonus: Number(document.getElementById("sl-copbonus").value) / 100.0,
+        fixRate: Number(document.getElementById("sl-fixrate").value),
+        dynBase: Number(document.getElementById("sl-dynbase").value),
+        capNet: Number(document.getElementById("sl-capnet").value),
+        vatPct: Number(document.getElementById("sl-vat").value)
+      };
+    }
+
+    function evalPlansForKwh(p, overrideTotalKwh = null) {
+      const base = YEAR_BASE[p.yr];
+      const vat = 1.0 + p.vatPct / 100.0;
+      const taxCutGross = p.taxCut ? 2.05 * vat : 0.0;
+
+      const totK = overrideTotalKwh !== null ? overrideTotalKwh : p.totalKwh;
+      const hpK = Math.min(totK, p.hpKwh);
+      const evK = Math.min(Math.max(0, totK - hpK), p.evKwh);
+      const hhK = Math.max(0, totK - hpK - evK);
+
+      const capShiftRatio = Math.max(0, Math.min(2.5, (32.0 - p.capNet + Math.max(0, p.epexDelta)) / 7.0));
+      const tailSave = base.spikeTail * capShiftRatio;
+
+      const hpU = base.hpFlatU + p.epexDelta - p.eff * base.hpSpreadU;
+      const hpC = Math.min(p.capNet, Math.max(-5, hpU - tailSave * (1.0 - 0.35 * p.eff)));
+
+      const hhU = base.hhFlatU + p.epexDelta + p.hhAnti;
+      const hhC = Math.min(p.capNet, Math.max(-5, hhU - tailSave * (1.0 + Math.max(0, p.hhAnti) * 0.25)));
+
+      const evU = Math.max(-3.0, base.hhFlatU + p.epexDelta - p.evDisc);
+      const evC = Math.min(p.capNet, evU);
+
+      let meterU = (hpK * hpU + evK * evU + hhK * hhU) / totK;
+      let meterC = (hpK * hpC + evK * evC + hhK * hhC) / totK;
+
+      if (p.uebMonths > 0) {
+        const frac = p.uebMonths / 12.0;
+        const uebSpot = base.hhFlatU + p.epexDelta + base.winterUncapPenalty;
+        meterC = (1 - frac) * meterC + frac * uebSpot;
+        meterU = (1 - frac) * meterU + frac * uebSpot;
+      }
+
+      const fixedKwhSaved = hpK * p.copBonus;
+      const fixedBillKwh = totK - fixedKwhSaved;
+
+      const fixStdWork = Math.max(10, p.fixRate - taxCutGross);
+      const rateDelta = p.fixRate - 36.8;
+      const dynLimBase = Math.max(10, p.dynBase - taxCutGross);
+      const dynUncBase = dynLimBase + 0.30;
+
+      function horizonTotal(yr1Cost, yr2Cost, minMonths, yr1Bonus) {
+        if (p.horizon === "yr1") return yr1Cost;
+        if (p.horizon === "yr2") return yr2Cost;
+        if (p.horizon === "tot24") return yr1Cost + yr2Cost;
+        return (yr2Cost * (minMonths / 12.0) - yr1Bonus) / (minMonths / 12.0);
+      }
+
+      const fixedPlans = [
+        { name: "ÖkoStrom24 Standard", term: state.lang==="zh"?"24个月":"24 mo", w: fixStdWork, b: 14.90, bonus: 0, m: 24, dyn: false },
+        { name: "ÖkoStrom24 Treue",    term: state.lang==="zh"?"24个月":"24 mo", w: Math.max(10, 38.40 + rateDelta - taxCutGross), b: 15.90, bonus: 76, m: 24, dyn: false },
+        { name: "ÖkoStrom12 Treue",    term: state.lang==="zh"?"12个月":"12 mo", w: Math.max(10, 39.00 + rateDelta - taxCutGross), b: 15.90, bonus: 56, m: 12, dyn: false },
+        { name: "ÖkoStrom18",          term: state.lang==="zh"?"18个月":"18 mo", w: Math.max(10, 38.80 + rateDelta - taxCutGross), b: 15.90, bonus: 71, m: 18, dyn: false },
+        { name: "ÖkoStrom12 Standard", term: state.lang==="zh"?"12个月":"12 mo", w: Math.max(10, 38.30 + rateDelta - taxCutGross), b: 14.90, bonus: 0, m: 12, dyn: false },
+      ].map(pl => {
+        const yr2 = fixedBillKwh * (pl.w / 100.0) + 12 * pl.b;
+        const yr1 = yr2 - pl.bonus;
+        return {
+          name: pl.name, term: pl.term,
+          wb: `${pl.w.toFixed(2)} ct / €${pl.b.toFixed(2)}`,
+          bonusStr: pl.bonus > 0 ? `€${pl.bonus}` : "€0",
+          cost: horizonTotal(yr1, yr2, pl.m, pl.bonus),
+          dyn: false
+        };
+      });
+
+      const limYr = totK * ((dynLimBase + meterC * vat) / 100.0) + 12 * 17.00;
+      const dynYr = totK * ((dynUncBase + meterU * vat) / 100.0) + 12 * 15.00;
+      const mult = p.horizon === "tot24" ? 2.0 : 1.0;
+
+      const dynPlans = [
+        { name: "ÖkoStrom Dynamik Limit", term: state.lang==="zh"?"无锁定期":"None", wb: `${dynLimBase.toFixed(2)}+Cap${p.capNet.toFixed(0)} / €17`, bonusStr: "€0", cost: limYr * mult, dyn: true },
+        { name: "ÖkoStrom Dynamik",       term: state.lang==="zh"?"无锁定期":"None", wb: `${dynUncBase.toFixed(2)}+Spot / €15`, bonusStr: "€0", cost: dynYr * mult, dyn: true }
+      ];
+
+      const stdYr = fixedBillKwh * (fixStdWork / 100.0) + 12 * 14.90;
+      const beSpotNet = ((stdYr - 204.0) / totK * 100.0 - dynLimBase) / vat;
+
+      return {
+        plans: [...fixedPlans, ...dynPlans],
+        meterU, meterC, hpU, hhU, evU,
+        beSpotNet, fixedKwhSaved, copEurSaved: fixedKwhSaved * (fixStdWork / 100.0) * mult
+      };
+    }
+
+    // =========================================================================
+    // RENDERERS
+    // =========================================================================
+    function applyStaticTranslations() {
+      const t = T();
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      document.getElementById("hdr-eyebrow").textContent = t.eyebrow;
+      document.getElementById("hdr-title").textContent = t.title;
+      document.getElementById("hdr-sub").textContent = t.sub;
+      document.getElementById("hdr-pill-meter").textContent = t.pillMeter;
+
+      ["en", "zh"].forEach(code => {
+        const b = document.getElementById("lang-" + code);
+        b.classList.toggle("is-active", state.lang === code);
+      });
+
+      document.getElementById("kpi-strip").innerHTML = t.kpis.map(k => {
+        const cls = k.tone === "success" ? "text-[var(--success)]" : (k.tone === "error" ? "text-[var(--error)]" : (k.tone === "primary" ? "text-[var(--primary)]" : ""));
+        return `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="text-xs text-[var(--muted-foreground)]">${k.lbl}</div>
+          <div class="text-lg sm:text-xl font-bold font-mono tabular-nums mt-1 ${cls}">${k.val}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">${k.sub}</div>
+        </div>`;
+      }).join("");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.textContent = t.tabs[btn.dataset.tab];
+      });
+
+      // Tab 1
+      document.getElementById("sim-title").textContent = t.simTitle;
+      document.getElementById("sim-sub").textContent = t.simSub;
+      document.querySelectorAll(".preset-btn").forEach(b => b.textContent = t.presets[b.dataset.preset]);
+
+      document.getElementById("lbl-sel-year").textContent = t.selYearLbl;
+      const yrSel = document.getElementById("sel-year");
+      const yrCur = yrSel.value || "2026";
+      yrSel.innerHTML = Object.entries(t.selYearOpts).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+      yrSel.value = yrCur;
+
+      document.getElementById("lbl-sel-horizon").textContent = t.selHorLbl;
+      const horSel = document.getElementById("sel-horizon");
+      const horCur = horSel.value || "ann";
+      horSel.innerHTML = Object.entries(t.selHorOpts).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+      horSel.value = horCur;
+
+      document.getElementById("lbl-uebergang").textContent = t.uebLbl;
+      document.getElementById("lbl-taxcut").textContent = t.taxCutLbl;
+      document.getElementById("btn-toggle-adv").textContent = t.advToggle(state.advOpen);
+      document.getElementById("grp-load-title").textContent = t.grpLoad;
+      document.getElementById("grp-shift-title").textContent = t.grpShift;
+      Object.entries(t.sl).forEach(([k, v]) => {
+        const el = document.getElementById("lbl-" + k);
+        if (el) el.textContent = v;
+      });
+      document.getElementById("chart-rank-title").textContent = t.chartRankTitle;
+      document.getElementById("chart-scale-title").textContent = t.chartScaleTitle;
+      document.getElementById("tariff-thead").innerHTML = t.tariffHeaders.map((h, i) =>
+        `<th scope="col" class="py-2 ${i===0?'pr-3':(i===6?'pl-2':'px-2')} font-medium ${i>=2?'text-right':''}">${h}</th>`
+      ).join("");
+
+      // Tab 2 iMSys
+      document.getElementById("im-title").textContent = t.imTitle;
+      document.getElementById("im-sub").textContent = t.imSub;
+      document.getElementById("lbl-cap-im").textContent = t.lblCapIm;
+      document.querySelectorAll(".im-metric-btn").forEach(b => {
+        b.textContent = t.imMetrics[b.dataset.metric];
+        b.classList.toggle("is-active", b.dataset.metric === state.imMetric);
+      });
+
+      // Build Month Filter Buttons dynamically from SQLite months
+      const mb = document.getElementById("im-month-btns");
+      const btns = [{ key: "all", lbl: t.imAllBtn }].concat(
+        DATA.imsysMonths.map(m => ({ key: m.ym, lbl: `${t.ymLabel(m.ym)} (${m.n}d)` }))
+      );
+      mb.innerHTML = btns.map(b =>
+        `<button type="button" data-ym="${b.key}" class="im-month-btn px-2.5 py-1 rounded-md cursor-pointer ${state.imMonth===b.key?'is-active':''}">${b.lbl}</button>`
+      ).join("");
+      mb.querySelectorAll(".im-month-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.imMonth = btn.dataset.ym;
+          mb.querySelectorAll(".im-month-btn").forEach(x => x.classList.toggle("is-active", x.dataset.ym === state.imMonth));
+          renderImsysChart();
+        });
+      });
+
+      document.getElementById("imsys-readout").textContent = t.imHint;
+      document.getElementById("im-bill-title").textContent = t.imBillTitle;
+      document.getElementById("im-bill-thead").innerHTML = t.imBillHead.map((h, i) =>
+        `<th scope="col" class="py-2 ${i===0?'pr-2':(i===6?'pl-2':'px-2')} font-medium ${i>=1?'text-right':''}">${h}</th>`
+      ).join("");
+
+      const monthRowsHtml = DATA.imsysMonths.map(m => {
+        const dLim = m.glim - m.g24;
+        const dDyn = m.gdyn - m.g24;
+        return `<tr>
+          <th scope="row" class="py-2 pr-2 font-sans font-medium whitespace-nowrap">${t.ymLabel(m.ym)}</th>
+          <td class="py-2 px-2 text-right">${m.n}</td>
+          <td class="py-2 px-2 text-right">${m.k.toFixed(1)}</td>
+          <td class="py-2 px-2 text-right font-semibold" style="color:${m.sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(m.sh)} ct</td>
+          <td class="py-2 px-2 text-right text-[var(--success)] font-semibold">€${m.g24.toFixed(2)}</td>
+          <td class="py-2 px-2 text-right text-[var(--error)] whitespace-nowrap">€${m.glim.toFixed(2)} (${fmtEurDiff(dLim)})</td>
+          <td class="py-2 pl-2 text-right text-[var(--error)] whitespace-nowrap">€${m.gdyn.toFixed(2)} (${fmtEurDiff(dDyn)})</td>
+        </tr>`;
+      }).join("");
+
+      const totRowHtml = `<tr class="row-highlight font-semibold">
+        <th scope="row" class="py-2 pr-2 font-sans font-bold whitespace-nowrap">${t.imTotalLbl}</th>
+        <td class="py-2 px-2 text-right">${TOT.n}</td>
+        <td class="py-2 px-2 text-right">${TOT.k.toFixed(1)}</td>
+        <td class="py-2 px-2 text-right text-[var(--success)]">${fmtSigned(TOT.sh)} ct</td>
+        <td class="py-2 px-2 text-right text-[var(--success)]">€${TOT.g24.toFixed(2)}</td>
+        <td class="py-2 px-2 text-right text-[var(--error)] whitespace-nowrap">€${TOT.glim.toFixed(2)} (${fmtEurDiff(TOT.glim - TOT.g24)})</td>
+        <td class="py-2 pl-2 text-right text-[var(--error)] whitespace-nowrap">€${TOT.gdyn.toFixed(2)} (${fmtEurDiff(TOT.gdyn - TOT.g24)})</td>
+      </tr>`;
+
+      document.getElementById("im-bill-tbody").innerHTML = monthRowsHtml + totRowHtml;
+      document.getElementById("im-bill-note").textContent = t.imBillNote;
+      document.getElementById("im-decomp-title").textContent = t.imDecompTitle;
+      document.getElementById("im-decomp-cards").innerHTML = t.imDecomp.map(d =>
+        `<div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex justify-between items-center gap-2">
+          <div><div class="font-semibold">${d.t}</div><div class="text-[var(--muted-foreground)]">${d.s}</div></div>
+          <div class="font-mono font-bold text-sm shrink-0" style="color:var(--${d.c})">${d.v}</div>
+        </div>`
+      ).join("");
+
+      // Tab 3 Shift
+      document.getElementById("diu-title").textContent = t.diuTitle;
+      document.getElementById("diu-sub").textContent = t.diuSub;
+      document.querySelectorAll(".diurnal-btn").forEach(b => b.textContent = t.diuBtns[b.dataset.diurnal]);
+      document.getElementById("diu-notes").innerHTML = t.diuNotes.map(n =>
+        `<div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">${n}</div>`
+      ).join("");
+      document.getElementById("d40-title").textContent = t.d40Title;
+      document.getElementById("d40-sub").textContent = t.d40Sub;
+      document.getElementById("lbl-cap-40").textContent = t.lblCap40;
+      document.getElementById("days40-readout").textContent = t.d40Hint;
+
+      // Tab 4 Dec 3
+      document.getElementById("dec3-title").textContent = t.dec3Title;
+      document.getElementById("dec3-sub").textContent = t.dec3Sub;
+      document.getElementById("dec3-badge").textContent = t.dec3Badge;
+      document.getElementById("dec3-findings").innerHTML = t.dec3Findings.map(f =>
+        `<div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="font-semibold" style="color:var(--${f.c})">${f.t}</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">${f.b}</p>
+        </div>`
+      ).join("");
+      document.getElementById("reg-title").textContent = t.regTitle;
+      document.getElementById("reg-thead").innerHTML = t.regHead.map((h, i) =>
+        `<th scope="col" class="py-2 ${i===0?'pr-3':(i===10?'pl-2':'px-2')} font-medium ${i>=1?'text-right':''}">${h}</th>`
+      ).join("");
+      document.getElementById("reg-tbody").innerHTML = REGIME_ROWS.map((r, idx) =>
+        `<tr>
+          <th scope="row" class="py-2 pr-3 font-sans whitespace-nowrap ${r[10]?'font-semibold':'font-normal'}">${t.regNames[idx]}</th>
+          <td class="py-2 px-2 text-right">${r[0]}</td>
+          <td class="py-2 px-2 text-right">${r[1]}</td>
+          <td class="py-2 px-2 text-right">${r[2]}</td>
+          <td class="py-2 px-2 text-right">${r[3]}</td>
+          <td class="py-2 px-2 text-right">${r[4]}</td>
+          <td class="py-2 px-2 text-right text-[var(--success)] font-semibold">${r[5]}</td>
+          <td class="py-2 px-2 text-right text-[var(--success)]">${r[6]}</td>
+          <td class="py-2 px-2 text-right">${r[7]}</td>
+          <td class="py-2 px-2 text-right">${r[8]}</td>
+          <td class="py-2 pl-2 text-right">${r[9]}</td>
+        </tr>`
+      ).join("");
+
+      // Tab 5 Season
+      document.getElementById("sea-title").textContent = t.seaTitle;
+      document.getElementById("sea-sub").textContent = t.seaSub;
+      document.getElementById("sea-cards").innerHTML = t.seaCards.map(c =>
+        `<div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+          <div class="font-semibold">${c.t}</div>
+          <p class="text-[var(--muted-foreground)] mt-1">${c.b}</p>
+        </div>`
+      ).join("");
+      document.getElementById("sea-tbl-title").textContent = t.seaTblTitle;
+      document.getElementById("sea-thead").innerHTML = t.seaHead.map((h, i) =>
+        `<th scope="col" class="py-2 ${i===0?'pr-2':(i===9?'pl-2':'px-2')} font-medium ${i>=1?'text-right':''}">${h}</th>`
+      ).join("");
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 1 RENDER: 7-Tariff Ranked Chart, Scaling Curve & Table
+    // -------------------------------------------------------------------------
+    function renderTariffs() {
+      const t = T();
+      const p = getSimParams();
+
+      document.getElementById("val-uebergang").textContent = t.uebUnit(p.uebMonths);
+      document.getElementById("val-kwh").textContent = `${p.totalKwh.toLocaleString("en-US")} kWh`;
+      document.getElementById("val-hpkwh").textContent = `${p.hpKwh.toLocaleString("en-US")} kWh (${(100*p.hpKwh/p.totalKwh).toFixed(0)}%)`;
+      document.getElementById("val-evkwh").textContent = `${p.evKwh.toLocaleString("en-US")} kWh (${(100*p.evKwh/p.totalKwh).toFixed(0)}%)`;
+      document.getElementById("val-evdisc").textContent = `−${p.evDisc.toFixed(1)} ct`;
+      document.getElementById("val-eff").textContent = `${(p.eff*100).toFixed(1)}%`;
+      document.getElementById("val-hhanti").textContent = `${p.hhAnti>=0?'+':''}${p.hhAnti.toFixed(2)} ct`;
+      document.getElementById("val-epexdelta").textContent = `${p.epexDelta>=0?'+':''}${p.epexDelta.toFixed(1)} ct`;
+      document.getElementById("val-copbonus").textContent = `${(p.copBonus*100).toFixed(1)}%`;
+      document.getElementById("val-fixrate").textContent = `${p.fixRate.toFixed(1)} ct`;
+      document.getElementById("val-dynbase").textContent = `${p.dynBase.toFixed(1)} ct`;
+      document.getElementById("val-capnet").textContent = `${p.capNet.toFixed(1)} ct (${(p.capNet*(1+p.vatPct/100)).toFixed(2)} gr)`;
+      document.getElementById("val-vat").textContent = `${p.vatPct}%`;
+
+      const res = evalPlansForKwh(p);
+      const std24 = res.plans[0].cost;
+      const lim = res.plans.find(x => x.name === "ÖkoStrom Dynamik Limit");
+      const sorted = [...res.plans].sort((a, b) => a.cost - b.cost);
+      const winner = sorted[0];
+      const diffLim = lim.cost - std24;
+      const unitSuffix = p.horizon === "tot24" ? (state.lang==="zh"?" / 24个月":" / 24mo") : (state.lang==="zh"?" / 年":"/yr");
+      const denomKwh = p.totalKwh * (p.horizon === "tot24" ? 2 : 1);
+
+      document.getElementById("verdict-banner").innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-[var(--primary)]">★ ${t.winner}: ${winner.name}</span>
+            <span class="font-mono font-semibold ml-2">€${winner.cost.toFixed(2)}${unitSuffix}</span>
+          </div>
+          <div class="font-mono font-semibold" style="color:${diffLim<=0?'var(--success)':'var(--error)'}">
+            ${t.limVsStd}: ${diffLim>=0?'+':''}€${diffLim.toFixed(2)}${unitSuffix}
+          </div>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] font-mono flex flex-wrap gap-x-4 gap-y-1">
+          <span>${t.meterSpot}: <strong class="text-[var(--foreground)]">${res.meterU.toFixed(2)} ct</strong> (${t.capped}: <strong class="text-[var(--foreground)]">${res.meterC.toFixed(2)} ct</strong>)</span>
+          <span>${t.breakEvenSpot}: <strong class="text-[var(--primary)]">${res.beSpotNet.toFixed(2)} ct net</strong></span>
+          <span>HP: ${p.hpKwh} · EV: ${p.evKwh} · HH: ${p.hhKwh} kWh</span>
+          ${res.fixedKwhSaved > 0 ? `<span class="text-[var(--success)]">${t.copSaveNote}: −${res.fixedKwhSaved.toFixed(0)} kWh (−€${res.copEurSaved.toFixed(0)})</span>` : ""}
+        </div>
+      `;
+
+      const el = document.getElementById("tariff-chart");
+      const W = 440, rowH = 34, padL = 165, padR = 76, padT = 6, padB = 6;
+      const H = padT + padB + sorted.length * rowH;
+      const minA = Math.floor(sorted[0].cost * 0.85 / 50) * 50;
+      const maxA = Math.ceil(sorted[sorted.length-1].cost * 1.03 / 50) * 50;
+      const span = Math.max(100, maxA - minA);
+      const xW = v => ((v - minA) / span) * (W - padL - padR);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[360px] h-auto select-none">`;
+      sorted.forEach((pl, i) => {
+        const y = padT + i * rowH;
+        const w = Math.max(16, xW(pl.cost));
+        const fill = i === 0 ? "var(--success)" : (pl.dyn ? "var(--chart-2)" : "var(--chart-1)");
+        svg += `<text x="${padL-8}" y="${y+20}" text-anchor="end" fill="var(--foreground)" font-size="12" font-weight="${i===0?700:400}">${pl.name}</text>`;
+        svg += `<rect x="${padL}" y="${y+6}" width="${w}" height="20" rx="4" fill="${fill}" opacity="${i===0?0.9:0.74}"/>`;
+        svg += `<text x="${padL+w+6}" y="${y+20}" fill="var(--foreground)" font-size="12" font-family="monospace">€${Math.round(pl.cost)}</text>`;
+      });
+      svg += `</svg>`;
+      el.innerHTML = svg;
+
+      const scEl = document.getElementById("scaling-chart");
+      const SW = 440, SH = 250, sL = 52, sR = 16, sT = 24, sB = 30;
+      const spW = SW - sL - sR, spH = SH - sT - sB;
+      const xs = [2500, 3500, 4500, 5500, 6500, 7500, 8500, 9500, 10500, 12000];
+      const pts24 = [], ptsLim = [], ptsDyn = [];
+      xs.forEach(k => {
+        const r = evalPlansForKwh(p, k);
+        pts24.push([k, r.plans[0].cost]);
+        ptsLim.push([k, r.plans[5].cost]);
+        ptsDyn.push([k, r.plans[6].cost]);
+      });
+      const allY = [...pts24, ...ptsLim, ...ptsDyn].map(a => a[1]);
+      const yMin = Math.floor(Math.min(...allY) / 200) * 200;
+      const yMax = Math.ceil(Math.max(...allY) / 200) * 200;
+      const sx = k => sL + ((k - 2500) / (12000 - 2500)) * spW;
+      const sy = v => sT + spH * (1 - (v - yMin) / Math.max(100, yMax - yMin));
+
+      let ssvg = `<svg viewBox="0 0 ${SW} ${SH}" class="w-full min-w-[340px] h-auto select-none">`;
+      for (let i = 0; i <= 4; i++) {
+        const v = yMin + (yMax - yMin) * (i / 4);
+        const y = sy(v);
+        ssvg += `<line x1="${sL}" y1="${y}" x2="${SW-sR}" y2="${y}" stroke="var(--border)" stroke-dasharray="2,3"/>`;
+        ssvg += `<text x="${sL-6}" y="${y+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">€${Math.round(v)}</text>`;
+      }
+      [2500, 5000, 7500, 10000, 12000].forEach(k => {
+        ssvg += `<text x="${sx(k)}" y="${SH-8}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${(k/1000).toFixed(1)}k</text>`;
+      });
+
+      const poly = arr => arr.map(([k, v]) => `${sx(k).toFixed(1)},${sy(v).toFixed(1)}`).join(" ");
+      ssvg += `<polyline fill="none" stroke="var(--success)" stroke-width="2.5" points="${poly(pts24)}"/>`;
+      ssvg += `<polyline fill="none" stroke="var(--chart-2)" stroke-width="2.5" points="${poly(ptsLim)}"/>`;
+      ssvg += `<polyline fill="none" stroke="var(--error)" stroke-width="1.8" stroke-dasharray="4,3" points="${poly(ptsDyn)}"/>`;
+
+      const cx = sx(p.totalKwh);
+      ssvg += `<line x1="${cx}" y1="${sT}" x2="${cx}" y2="${sT+spH}" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+      ssvg += `<circle cx="${cx}" cy="${sy(std24)}" r="4" fill="var(--success)"/>`;
+      ssvg += `<circle cx="${cx}" cy="${sy(lim.cost)}" r="4" fill="var(--chart-2)"/>`;
+
+      ssvg += `<line x1="${sL+4}" y1="11" x2="${sL+20}" y2="11" stroke="var(--success)" stroke-width="2.5"/><text x="${sL+24}" y="15" fill="var(--foreground)" font-size="12">24 Std</text>`;
+      ssvg += `<line x1="${sL+85}" y1="11" x2="${sL+101}" y2="11" stroke="var(--chart-2)" stroke-width="2.5"/><text x="${sL+105}" y="15" fill="var(--foreground)" font-size="12">Limit</text>`;
+      ssvg += `<line x1="${sL+155}" y1="11" x2="${sL+171}" y2="11" stroke="var(--error)" stroke-width="2" stroke-dasharray="4,3"/><text x="${sL+175}" y="15" fill="var(--foreground)" font-size="12">Dynamik</text>`;
+      ssvg += `</svg>`;
+      scEl.innerHTML = ssvg;
+
+      document.getElementById("tariff-tbody").innerHTML = sorted.map((pl, i) => {
+        const diff = pl.cost - std24;
+        const effCt = (pl.cost / denomKwh) * 100.0;
+        const diffStr = Math.abs(diff) < 0.01 ? t.baseline : `${diff>=0?'+':''}€${diff.toFixed(2)}`;
+        const diffCls = diff < -0.01 ? "text-[var(--success)] font-semibold" : (diff > 0.01 ? "text-[var(--error)]" : "text-[var(--muted-foreground)]");
+        return `<tr class="${i===0?'row-highlight font-semibold':''}">
+          <th scope="row" class="py-2 pr-3 font-sans whitespace-nowrap">${i===0?'★ ':''}${pl.name}</th>
+          <td class="py-2 px-2 font-sans text-[var(--muted-foreground)] whitespace-nowrap">${pl.term}</td>
+          <td class="py-2 px-2 text-right whitespace-nowrap">${pl.wb}</td>
+          <td class="py-2 px-2 text-right">${pl.bonusStr}</td>
+          <td class="py-2 px-2 text-right">€${pl.cost.toFixed(2)}</td>
+          <td class="py-2 px-2 text-right">${effCt.toFixed(2)} ct</td>
+          <td class="py-2 pl-2 text-right whitespace-nowrap ${diffCls}">${diffStr}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 2 RENDER: Full 120-Day Official iMSys Billing Chart (Filterable)
+    // -------------------------------------------------------------------------
+    function renderImsysChart() {
+      const t = T();
+      const el = document.getElementById("imsys-chart");
+      const slice = state.imMonth === "all"
+        ? DATA.imsysDays
+        : DATA.imsysDays.filter(d => d.ym === state.imMonth);
+
+      // Slice summary strip
+      const tk = slice.reduce((a, d) => a + d.k, 0);
+      const shW = slice.reduce((a, d) => a + d.k * (state.capIm ? d.shc : d.sh), 0) / (tk || 1);
+      const sum24 = slice.reduce((a, d) => a + d.c24, 0);
+      const sumLim = slice.reduce((a, d) => a + d.clim, 0);
+      const sumDyn = slice.reduce((a, d) => a + d.cdyn, 0);
+      const gap = (state.capIm ? sumLim : sumDyn) - sum24;
+      document.getElementById("im-slice-summary").innerHTML = state.lang === "zh"
+        ? `当前视图: <strong>${slice.length}天</strong> · <strong>${tk.toFixed(1)} kWh</strong> · 加权移峰 <strong style="color:${shW<=0?'var(--success)':'var(--error)'}">${fmtSigned(shW)}ct</strong> · 变动电费差 <strong style="color:${gap<=0?'var(--success)':'var(--error)'}">${fmtEurDiff(gap)}</strong>`
+        : `Slice: <strong>${slice.length}d</strong> · <strong>${tk.toFixed(1)} kWh</strong> · Shift <strong style="color:${shW<=0?'var(--success)':'var(--error)'}">${fmtSigned(shW)} ct</strong> · Var. Gap <strong style="color:${gap<=0?'var(--success)':'var(--error)'}">${fmtEurDiff(gap)}</strong>`;
+
+      const W = 940, H = 260, padL = 52, padR = 16, padT = 24, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const bw = plotW / Math.max(1, slice.length);
+
+      const getVal = d => {
+        if (state.imMetric === "kwh") return d.k;
+        if (state.imMetric === "gap") return (state.capIm ? d.clim : d.cdyn) - d.c24;
+        return state.capIm ? d.shc : d.sh;
+      };
+      const vals = slice.map(getVal);
+      let minV, maxV, unitLbl;
+      if (state.imMetric === "kwh") {
+        minV = 0;
+        maxV = Math.max(15, Math.ceil(Math.max(...vals) / 5) * 5);
+        unitLbl = "kWh";
+      } else if (state.imMetric === "gap") {
+        minV = Math.min(-1, Math.floor(Math.min(...vals) - 0.5));
+        maxV = Math.max(2, Math.ceil(Math.max(...vals) + 0.5));
+        unitLbl = "€";
+      } else {
+        minV = Math.min(-4, Math.floor(Math.min(...vals) - 0.5));
+        maxV = Math.max(3, Math.ceil(Math.max(...vals) + 0.5));
+        unitLbl = "ct";
+      }
+
+      const yPos = v => padT + plotH * (1 - (v - minV) / Math.max(0.01, maxV - minV));
+      const y0 = yPos(0);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[720px] h-auto select-none">`;
+
+      // Month boundary lines when viewing All days
+      if (state.imMonth === "all") {
+        let prevYm = "";
+        slice.forEach((d, i) => {
+          if (d.ym !== prevYm) {
+            const x = padL + i * bw;
+            if (i > 0) svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT+plotH}" stroke="var(--primary)" stroke-dasharray="3,3" opacity="0.45"/>`;
+            svg += `<text x="${x+4}" y="${padT+12}" fill="var(--primary)" font-size="11" font-weight="600">${t.ymLabel(d.ym)}</text>`;
+            prevYm = d.ym;
+          }
+        });
+      }
+
+      // Grid & Y labels
+      const ticks = state.imMetric === "kwh"
+        ? [0, Math.round(maxV/3), Math.round(2*maxV/3), maxV]
+        : [minV, 0, maxV];
+      ticks.forEach(v => {
+        const y = yPos(v);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="2,3" opacity="0.7"/>`;
+        const txt = state.imMetric === "kwh" ? `${v}` : (state.imMetric === "gap" ? `${v>0?'+':''}€${v}` : `${v>0?'+':''}${v}ct`);
+        svg += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="11">${txt}</text>`;
+      });
+      svg += `<line x1="${padL}" y1="${y0}" x2="${W-padR}" y2="${y0}" stroke="var(--foreground)" stroke-width="1"/>`;
+
+      const barGap = slice.length > 50 ? 1.2 : 3;
+      const labelStep = slice.length > 60 ? 10 : (slice.length > 20 ? 3 : 1);
+
+      slice.forEach((d, i) => {
+        const v = getVal(d);
+        const x = padL + i * bw + barGap / 2;
+        const w = Math.max(2.5, bw - barGap);
+        const y = v < 0 ? y0 : yPos(v);
+        const h = Math.max(1.5, Math.abs(yPos(v) - y0));
+        let fill = "var(--chart-1)";
+        if (state.imMetric === "shift") fill = v <= 0 ? "var(--success)" : "var(--error)";
+        else if (state.imMetric === "gap") fill = v <= 0 ? "var(--success)" : "var(--error)";
+        else fill = d.sh <= 0 ? "var(--chart-1)" : "var(--warning)";
+
+        svg += `<rect data-idx="${i}" class="im-bar cursor-pointer" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${slice.length>50?1:2.5}" fill="${fill}" opacity="0.86"/>`;
+        if (i % labelStep === 0 || i === slice.length - 1) {
+          svg += `<text x="${(padL+i*bw+bw/2).toFixed(1)}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">${d.d.slice(5)}</text>`;
+        }
+      });
+      svg += `</svg>`;
+      el.innerHTML = svg;
+
+      el.querySelectorAll(".im-bar").forEach(bar => {
+        const show = () => {
+          const d = slice[Number(bar.dataset.idx)];
+          const pf = state.capIm ? d.pfc : d.pf;
+          const pa = state.capIm ? d.pac : d.pa;
+          const sh = state.capIm ? d.shc : d.sh;
+          const lbl = state.lang === "zh"
+            ? `<strong>${d.d}</strong> · 官方电表=<strong>${d.k.toFixed(2)} kWh</strong> · 平摊=${pf.toFixed(2)}ct → 实际=<strong>${pa.toFixed(2)}ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)}ct</span>) · 低价半区=${d.bm}% · 晚峰=${d.pk}% · 日变动电费: 24Std <strong>€${d.c24.toFixed(2)}</strong> vs Limit <strong>€${d.clim.toFixed(2)}</strong> vs Uncap <strong>€${d.cdyn.toFixed(2)}</strong>`
+            : `<strong>${d.d}</strong> · Official iMSys=<strong>${d.k.toFixed(2)} kWh</strong> · Flat=${pf.toFixed(2)} ct → Actual=<strong>${pa.toFixed(2)} ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)} ct</span>) · &lt;Med=${d.bm}% · Peak16-21=${d.pk}% · Var. Bill: 24Std <strong>€${d.c24.toFixed(2)}</strong> vs Limit <strong>€${d.clim.toFixed(2)}</strong> vs Uncap <strong>€${d.cdyn.toFixed(2)}</strong>`;
+          document.getElementById("imsys-readout").innerHTML = lbl;
+        };
+        bar.addEventListener("mouseenter", show);
+        bar.addEventListener("click", show);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 3 RENDER: Diurnal + 40-Day Log
+    // -------------------------------------------------------------------------
+    function renderDiurnalChart() {
+      const t = T();
+      const el = document.getElementById("diurnal-chart");
+      const W = 880, H = 280, padL = 48, padR = 54, padT = 22, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      const epField = state.diurnalKey === "im_all_pct" ? "ep_all"
+        : (state.diurnalKey === "im_sum_pct" ? "ep_sum"
+        : (state.diurnalKey === "im_win_pct" ? "ep_win" : "ep"));
+
+      const maxPct = Math.max(10.5, Math.ceil(Math.max(...DATA.diurnal.map(d => d[state.diurnalKey])) + 1));
+      const epVals = DATA.diurnal.map(d => d[epField]);
+      const minEp = Math.max(0, Math.floor((Math.min(...epVals) - 2) / 4) * 4);
+      const maxEp = Math.ceil((Math.max(...epVals) + 2) / 4) * 4;
+      const bw = plotW / 24;
+      const xPos = h => padL + h * bw;
+      const yPct = v => padT + plotH * (1 - v / maxPct);
+      const yEp = v => padT + plotH * (1 - (v - minEp) / Math.max(4, maxEp - minEp));
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[620px] h-auto select-none">`;
+      svg += `<rect x="${xPos(16)}" y="${padT}" width="${bw*5}" height="${plotH}" fill="var(--error)" opacity="0.08"/>`;
+      svg += `<text x="${xPos(18.5)}" y="${padT+14}" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">${t.diuPeakLbl}</text>`;
+      [0, 2, 4, 6, 8, 10].forEach(v => {
+        if (v > maxPct) return;
+        const y = yPct(v);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
+        svg += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${v}%</text>`;
+      });
+      for (let i = 0; i <= 4; i++) {
+        const v = minEp + (maxEp - minEp) * (i / 4);
+        svg += `<text x="${W-padR+6}" y="${yEp(v)+4}" text-anchor="start" fill="var(--chart-2)" font-size="12">${Math.round(v)}ct</text>`;
+      }
+      const yFlat = yPct(4.17);
+      svg += `<line x1="${padL}" y1="${yFlat}" x2="${W-padR}" y2="${yFlat}" stroke="var(--muted-foreground)" stroke-width="1.5" stroke-dasharray="6,4"/>`;
+      svg += `<text x="${padL+6}" y="${yFlat-5}" fill="var(--muted-foreground)" font-size="12">${t.diuFlatLbl}</text>`;
+
+      const epMed = [...epVals].sort((a,b) => a-b)[12];
+      DATA.diurnal.forEach(d => {
+        const val = d[state.diurnalKey];
+        const ep = d[epField];
+        const x = xPos(d.h) + 3, y = yPct(val), h = padT + plotH - y;
+        const fill = (d.h >= 16 && d.h < 21) ? "var(--error)" : (ep <= epMed ? "var(--success)" : "var(--chart-1)");
+        svg += `<rect x="${x}" y="${y}" width="${bw-6}" height="${Math.max(1, h)}" rx="3" fill="${fill}" opacity="0.82"><title>${String(d.h).padStart(2,'0')}:00 — ${val.toFixed(2)}% | EPEX ${ep.toFixed(2)} ct</title></rect>`;
+        if (d.h % 2 === 0) svg += `<text x="${xPos(d.h)+bw/2}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${String(d.h).padStart(2,'0')}h</text>`;
+      });
+
+      const pts = DATA.diurnal.map(d => `${(xPos(d.h)+bw/2).toFixed(1)},${yEp(d[epField]).toFixed(1)}`).join(" ");
+      svg += `<polyline fill="none" stroke="var(--chart-2)" stroke-width="2.5" points="${pts}"/>`;
+      DATA.diurnal.forEach(d => {
+        svg += `<circle cx="${xPos(d.h)+bw/2}" cy="${yEp(d[epField])}" r="3.2" fill="var(--chart-2)"/>`;
+      });
+      svg += `</svg>`;
+      el.innerHTML = svg;
+    }
+
+    function renderDays40Chart() {
+      const el = document.getElementById("days40-chart");
+      const W = 880, H = 230, padL = 48, padR = 16, padT = 20, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const vals = DATA.days40.map(d => state.cap40 ? d.shc : d.sh);
+      const minV = Math.min(-4, Math.floor(Math.min(...vals) - 0.5));
+      const maxV = Math.max(2, Math.ceil(Math.max(...vals) + 0.5));
+      const bw = plotW / DATA.days40.length;
+      const yPos = v => padT + plotH * (1 - (v - minV) / (maxV - minV));
+      const y0 = yPos(0);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[620px] h-auto select-none">`;
+      [22, 36].forEach((idx, i) => {
+        const x = padL + idx * bw;
+        const lbl = i === 0 ? (state.lang==="zh"?"均衡 17°C":"Balanced 17°C") : (state.lang==="zh"?"预算 20°C":"Budget 20°C");
+        svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT+plotH}" stroke="var(--primary)" stroke-dasharray="4,3" opacity="0.7"/>`;
+        svg += `<text x="${x+4}" y="${padT+12}" fill="var(--primary)" font-size="12" font-weight="600">${lbl}</text>`;
+      });
+      svg += `<line x1="${padL}" y1="${y0}" x2="${W-padR}" y2="${y0}" stroke="var(--foreground)" stroke-width="1"/>`;
+      [minV, Math.round(minV/2), 0, maxV].forEach(v => {
+        const y = yPos(v);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="2,3" opacity="0.6"/>`;
+        svg += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${v>0?'+':''}${v}ct</text>`;
+      });
+
+      DATA.days40.forEach((d, i) => {
+        const v = state.cap40 ? d.shc : d.sh;
+        const x = padL + i * bw + 2, y = v < 0 ? y0 : yPos(v), h = Math.abs(yPos(v) - y0);
+        const fill = v <= 0 ? "var(--success)" : "var(--error)";
+        svg += `<rect data-idx="${i}" class="day40-bar cursor-pointer" x="${x}" y="${y}" width="${Math.max(4, bw-4)}" height="${Math.max(1.5, h)}" rx="2" fill="${fill}" opacity="0.85"/>`;
+        if (i % 5 === 0 || i === DATA.days40.length - 1) svg += `<text x="${padL+i*bw+bw/2}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${d.d.slice(5)}</text>`;
+      });
+      svg += `</svg>`;
+      el.innerHTML = svg;
+      el.querySelectorAll(".day40-bar").forEach(bar => {
+        const show = () => {
+          const d = DATA.days40[Number(bar.dataset.idx)];
+          const pf = state.cap40 ? d.pfc : d.pf, pa = state.cap40 ? d.pac : d.pa, sh = state.cap40 ? d.shc : d.sh;
+          const html = state.lang === "zh"
+            ? `<strong>${d.d}</strong> · 室外=${d.t}°C · 热泵=${d.k} kWh · 平摊=${pf.toFixed(2)}ct → 实际=<strong>${pa.toFixed(2)}ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)}ct</span>) · 低价半区=${d.bm}% · 晚峰=${d.pk}% · 窗口内=${d.ins!==null?d.ins+'%':'—'} · 防冻=${d.fr}%`
+            : `<strong>${d.d}</strong> · T<sub>out</sub>=${d.t}°C · HP=${d.k} kWh · Flat=${pf.toFixed(2)} ct → Actual=<strong>${pa.toFixed(2)} ct</strong> (<span style="color:${sh<=0?'var(--success)':'var(--error)'}">${fmtSigned(sh)} ct</span>) · &lt;Med=${d.bm}% · Peak=${d.pk}% · InSched=${d.ins!==null?d.ins+'%':'—'} · Frost=${d.fr}%`;
+          document.getElementById("days40-readout").innerHTML = html;
+        };
+        bar.addEventListener("mouseenter", show);
+        bar.addEventListener("click", show);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 4 RENDER: Dec 3 Dunkelflaute
+    // -------------------------------------------------------------------------
+    function renderDec3Chart() {
+      const t = T();
+      const el = document.getElementById("dec3-chart");
+      const W = 880, H = 290, padL = 50, padR = 54, padT = 26, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const bw = plotW / 24, maxKwh = 1.1, maxEp = 100;
+      const xPos = h => padL + h * bw, yK = v => padT + plotH * (1 - v / maxKwh), yEp = v => padT + plotH * (1 - v / maxEp);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[620px] h-auto select-none">`;
+      svg += `<rect x="${xPos(0)}" y="${padT}" width="${bw*10}" height="${plotH}" fill="var(--success)" opacity="0.08"/>`;
+      svg += `<text x="${xPos(5)}" y="${padT+14}" text-anchor="middle" fill="var(--success)" font-size="12" font-weight="600">${t.dec3WinLbl}</text>`;
+      svg += `<rect x="${xPos(10)}" y="${padT}" width="${bw*14}" height="${plotH}" fill="var(--error)" opacity="0.06"/>`;
+      svg += `<text x="${xPos(17)}" y="${padT+14}" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="600">${t.dec3LeakLbl}</text>`;
+
+      const yCap = yEp(25);
+      svg += `<line x1="${padL}" y1="${yCap}" x2="${W-padR}" y2="${yCap}" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="5,4"/>`;
+      svg += `<text x="${W-padR-4}" y="${yCap-5}" text-anchor="end" fill="var(--warning)" font-size="12">${t.dec3CapLbl}</text>`;
+
+      [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {
+        const y = yK(v);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="2,3"/>`;
+        svg += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${v.toFixed(2)}</text>`;
+      });
+      [0, 25, 50, 75, 100].forEach(v => {
+        svg += `<text x="${W-padR+6}" y="${yEp(v)+4}" text-anchor="start" fill="var(--chart-2)" font-size="12">${v}ct</text>`;
+      });
+
+      DATA.dec3.forEach(d => {
+        const x = xPos(d.h) + 4, y = yK(d.bk), h = padT + plotH - y;
+        const fill = d.sch ? "var(--success)" : "var(--error)";
+        svg += `<rect x="${x}" y="${y}" width="${bw-8}" height="${Math.max(0, h)}" rx="2" fill="${fill}" opacity="0.82"><title>${String(d.h).padStart(2,'0')}:00 — BREAST: ${d.bk.toFixed(3)} kWh | eMon: ${d.ek} kWh | EPEX: ${d.ep} ct</title></rect>`;
+        if (d.ek > 0) {
+          const cx = xPos(d.h) + bw/2, cy = yK(1.0);
+          svg += `<polygon points="${cx},${cy-6} ${cx+6},${cy} ${cx},${cy+6} ${cx-6},${cy}" fill="var(--warning)" stroke="var(--background)" stroke-width="1"/>`;
+        }
+        if (d.h % 2 === 0) svg += `<text x="${xPos(d.h)+bw/2}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${String(d.h).padStart(2,'0')}h</text>`;
+      });
+      const pts = DATA.dec3.map(d => `${(xPos(d.h)+bw/2).toFixed(1)},${yEp(d.ep).toFixed(1)}`).join(" ");
+      svg += `<polyline fill="none" stroke="var(--chart-2)" stroke-width="2.5" points="${pts}"/>`;
+      svg += `</svg>`;
+      el.innerHTML = svg;
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 5 RENDER: Winter Spread Paradox
+    // -------------------------------------------------------------------------
+    function renderSeason() {
+      const t = T();
+      const el = document.getElementById("season-chart");
+      const W = 880, H = 290, padL = 54, padR = 54, padT = 26, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const bw = plotW / 12, maxKwh = 1100, maxSp = 8.0;
+      const xPos = i => padL + i * bw, yK = v => padT + plotH * (1 - v / maxKwh), ySp = v => padT + plotH * (1 - v / maxSp);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[600px] h-auto select-none">`;
+      [0, 250, 500, 750, 1000].forEach(v => {
+        const y = yK(v);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="2,3"/>`;
+        svg += `<text x="${padL-6}" y="${y+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="12">${v}</text>`;
+      });
+      [0, 2, 4, 6, 8].forEach(v => {
+        svg += `<text x="${W-padR+6}" y="${ySp(v)+4}" text-anchor="start" fill="var(--chart-3)" font-size="12">${v}ct</text>`;
+      });
+
+      DATA.months26.forEach((m, i) => {
+        const x = xPos(i) + 8;
+        const w = bw - 16;
+        svg += `<rect x="${x}" y="${yK(m.im)}" width="${w}" height="${padT+plotH-yK(m.im)}" rx="3" fill="var(--chart-1)" opacity="0.32"><title>${t.months[i]}: iMSys ${m.im} kWh | HP ${m.proj_tot} kWh</title></rect>`;
+        svg += `<rect x="${x+4}" y="${yK(m.proj_tot)}" width="${w-8}" height="${padT+plotH-yK(m.proj_tot)}" rx="2" fill="var(--chart-1)" opacity="0.88"/>`;
+        svg += `<text x="${xPos(i)+bw/2}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${t.months[i]}</text>`;
+      });
+
+      const p26 = DATA.months26.map((m, i) => `${(xPos(i)+bw/2).toFixed(1)},${ySp(m.sp26).toFixed(1)}`).join(" ");
+      const p25 = DATA.months26.map((m, i) => `${(xPos(i)+bw/2).toFixed(1)},${ySp(m.sp25).toFixed(1)}`).join(" ");
+      svg += `<polyline fill="none" stroke="var(--chart-3)" stroke-width="2.5" points="${p26}"/>`;
+      svg += `<polyline fill="none" stroke="var(--chart-4)" stroke-width="2" stroke-dasharray="5,4" points="${p25}"/>`;
+      DATA.months26.forEach((m, i) => svg += `<circle cx="${xPos(i)+bw/2}" cy="${ySp(m.sp26)}" r="3.5" fill="var(--chart-3)"/>`);
+
+      svg += `<rect x="${padL+6}" y="4" width="10" height="10" rx="2" fill="var(--chart-1)" opacity="0.32"/><text x="${padL+20}" y="13" fill="var(--foreground)" font-size="12">${t.seaLegIm}</text>`;
+      svg += `<rect x="${padL+185}" y="4" width="10" height="10" rx="2" fill="var(--chart-1)" opacity="0.88"/><text x="${padL+199}" y="13" fill="var(--foreground)" font-size="12">${t.seaLegHp}</text>`;
+      svg += `<line x1="${padL+350}" y1="9" x2="${padL+370}" y2="9" stroke="var(--chart-3)" stroke-width="2.5"/><text x="${padL+375}" y="13" fill="var(--foreground)" font-size="12">${t.seaLeg26}</text>`;
+      svg += `<line x1="${padL+530}" y1="9" x2="${padL+550}" y2="9" stroke="var(--chart-4)" stroke-width="2" stroke-dasharray="5,4"/><text x="${padL+555}" y="13" fill="var(--foreground)" font-size="12">${t.seaLeg25}</text>`;
+      svg += `</svg>`;
+      el.innerHTML = svg;
+
+      document.getElementById("season-tbody").innerHTML = DATA.months26.map((m, i) => {
+        const hp = m.proj_tot;
+        const cop = m.tot > 0 ? (m.heat / m.tot).toFixed(2) : "—";
+        const share = (100 * hp / m.im).toFixed(1) + "%";
+        return `<tr>
+          <th scope="row" class="py-1.5 pr-2 font-sans font-medium whitespace-nowrap">${t.months[i]}${m.m===12?'*':''}</th>
+          <td class="py-1.5 px-2 text-right font-semibold">${m.im}</td>
+          <td class="py-1.5 px-2 text-right">${hp}</td>
+          <td class="py-1.5 px-2 text-right text-[var(--muted-foreground)]">${share}</td>
+          <td class="py-1.5 px-2 text-right">${m.heat}</td>
+          <td class="py-1.5 px-2 text-right">${cop}</td>
+          <td class="py-1.5 px-2 text-right">${m.f26.toFixed(2)} ct</td>
+          <td class="py-1.5 px-2 text-right text-[var(--chart-3)]">${m.sp26.toFixed(2)} ct</td>
+          <td class="py-1.5 px-2 text-right">${m.f25.toFixed(2)} ct</td>
+          <td class="py-1.5 pl-2 text-right text-[var(--chart-4)]">${m.sp25.toFixed(2)} ct</td>
+        </tr>`;
+      }).join("");
+    }
+
+    // =========================================================================
+    // ACCESSIBLE TABLIST & EVENT WIRING
+    // =========================================================================
+    const tabButtons = [...document.querySelectorAll('[role="tab"]')];
+
+    function setTab(id, moveFocus = false) {
+      state.tab = id;
+      document.querySelectorAll(".tab-panel").forEach(el => {
+        el.hidden = el.id !== "tab-" + id;
+      });
+      tabButtons.forEach(btn => {
+        const active = btn.dataset.tab === id;
+        btn.setAttribute("aria-selected", String(active));
+        btn.tabIndex = active ? 0 : -1;
+        if (active) {
+          btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+          if (moveFocus) btn.focus();
+        }
+      });
+      renderAll();
+    }
+
+    document.getElementById("main-tablist").addEventListener("keydown", e => {
+      const idx = tabButtons.findIndex(b => b.dataset.tab === state.tab);
+      let next = null;
+      if (e.key === "ArrowRight") next = (idx + 1) % tabButtons.length;
+      else if (e.key === "ArrowLeft") next = (idx - 1 + tabButtons.length) % tabButtons.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabButtons.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        setTab(tabButtons[next].dataset.tab, true);
+      }
+    });
+
+    function setDiurnal(key) {
+      state.diurnalKey = key;
+      document.querySelectorAll(".diurnal-btn").forEach(b => {
+        b.classList.toggle("is-active", b.dataset.diurnal === key);
+      });
+      renderDiurnalChart();
+    }
+
+    function setLang(code) {
+      state.lang = code;
+      applyStaticTranslations();
+      setTab(state.tab);
+      setDiurnal(state.diurnalKey);
+    }
+
+    document.getElementById("lang-en").addEventListener("click", () => setLang("en"));
+    document.getElementById("lang-zh").addEventListener("click", () => setLang("zh"));
+    tabButtons.forEach(b => b.addEventListener("click", () => setTab(b.dataset.tab)));
+    document.querySelectorAll(".diurnal-btn").forEach(b => b.addEventListener("click", () => setDiurnal(b.dataset.diurnal)));
+    document.querySelectorAll(".im-metric-btn").forEach(b => b.addEventListener("click", () => {
+      state.imMetric = b.dataset.metric;
+      document.querySelectorAll(".im-metric-btn").forEach(x => x.classList.toggle("is-active", x.dataset.metric === state.imMetric));
+      renderImsysChart();
+    }));
+    document.getElementById("cap-toggle-im").addEventListener("change", e => { state.capIm = e.target.checked; renderImsysChart(); });
+    document.getElementById("cap-toggle-40").addEventListener("change", e => { state.cap40 = e.target.checked; renderDays40Chart(); });
+    document.getElementById("btn-toggle-adv").addEventListener("click", () => {
+      state.advOpen = !state.advOpen;
+      const adv = document.getElementById("adv-sliders");
+      adv.classList.toggle("hidden", !state.advOpen);
+      adv.classList.toggle("grid", state.advOpen);
+      document.getElementById("btn-toggle-adv").textContent = T().advToggle(state.advOpen);
+    });
+
+    const SIM_INPUTS = [
+      "sel-year","sel-horizon","sl-uebergang","chk-taxcut",
+      "sl-kwh","sl-hpkwh","sl-evkwh","sl-evdisc",
+      "sl-eff","sl-hhanti","sl-epexdelta","sl-copbonus",
+      "sl-fixrate","sl-dynbase","sl-capnet","sl-vat"
+    ];
+    SIM_INPUTS.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("input", renderTariffs);
+      el.addEventListener("change", renderTariffs);
+    });
+
+    function applyDefaults() {
+      document.getElementById("sel-year").value = "2026";
+      document.getElementById("sel-horizon").value = "ann";
+      document.getElementById("sl-uebergang").value = 0;
+      document.getElementById("chk-taxcut").checked = false;
+      document.getElementById("sl-kwh").value = 5925;
+      document.getElementById("sl-hpkwh").value = 2064;
+      document.getElementById("sl-evkwh").value = 0;
+      document.getElementById("sl-evdisc").value = 4.8;
+      document.getElementById("sl-eff").value = 70.5;
+      document.getElementById("sl-hhanti").value = 0.95;
+      document.getElementById("sl-epexdelta").value = 0.0;
+      document.getElementById("sl-copbonus").value = 0.0;
+      document.getElementById("sl-fixrate").value = 36.8;
+      document.getElementById("sl-dynbase").value = 25.8;
+      document.getElementById("sl-capnet").value = 25.0;
+      document.getElementById("sl-vat").value = 19;
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.preset;
+        applyDefaults();
+        if (k === "actual25") {
+          document.getElementById("sel-year").value = "2025";
+        } else if (k === "ev25") {
+          document.getElementById("sel-year").value = "2025";
+          document.getElementById("sl-kwh").value = 8425;
+          document.getElementById("sl-evkwh").value = 2500;
+          document.getElementById("sl-evdisc").value = 5.5;
+          document.getElementById("sl-eff").value = 87.3;
+        } else if (k === "portal4156") {
+          document.getElementById("sl-kwh").value = 4156;
+        }
+        renderTariffs();
+      });
+    });
+
+    function renderAll() {
+      if (state.tab === "tariffs") renderTariffs();
+      if (state.tab === "imsys") renderImsysChart();
+      if (state.tab === "shift") { renderDiurnalChart(); renderDays40Chart(); }
+      if (state.tab === "dec3") renderDec3Chart();
+      if (state.tab === "season") renderSeason();
+    }
+
+    // Standalone theme management: follows OS preference (including live changes) until toggled manually
+    (function initStandaloneTheme() {
+      const btn = document.getElementById("theme-toggle");
+      const mql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      let userOverride = false;
+      let theme = (mql && mql.matches) ? "dark" : "light";
+
+      function applyTheme(t, explicit) {
+        theme = t;
+        if (explicit) {
+          userOverride = true;
+          document.documentElement.setAttribute("data-theme", t);
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        if (btn) btn.textContent = t === "dark" ? "☀️" : "🌙";
+      }
+
+      applyTheme(theme, false);
+      if (mql) {
+        mql.addEventListener("change", e => {
+          if (!userOverride) {
+            applyTheme(e.matches ? "dark" : "light", false);
+            renderAll();
+          }
+        });
+      }
+      if (btn) btn.addEventListener("click", () => {
+        applyTheme(theme === "dark" ? "light" : "dark", true);
+        renderAll();
+      });
+    })();
+
+    applyDefaults();
+    setLang("en");
+  </script>
+</body>
+</html>
